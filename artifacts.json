@@ -2,17 +2,32 @@
   "artifacts": [
     {
       "name": "AI Agentic People Market Research @ Upstars",
-      "ids": ["WvQXmHeMw1rJ6ptBdf4PeW"],
+      "ids": [
+        "WvQXmHeMw1rJ6ptBdf4PeW"
+      ],
       "url": "https://claude.ai/artifact/WvQXmHeMw1rJ6ptBdf4PeW",
       "src": "src/agentic-engineering-ladder.html",
       "page": "docs/agentic-engineering-ladder.html"
     },
     {
       "name": "Enterprise Agent Platform",
-      "ids": ["5xmhoP9XrYSYALJ3Lagh3i", "282e02ef-66b4-4501-a92c-33e933db2445"],
+      "ids": [
+        "5xmhoP9XrYSYALJ3Lagh3i",
+        "282e02ef-66b4-4501-a92c-33e933db2445"
+      ],
       "url": "https://claude.ai/artifact/5xmhoP9XrYSYALJ3Lagh3i",
       "src": "src/enterprise-agent-platform.html",
       "page": "docs/enterprise-agent-platform.html"
+    },
+    {
+      "name": "Safe Vibecoding: Builders and Engineers",
+      "ids": [
+        "W9ooxgaSzE5sJ1Au6sQmjG",
+        "ec13d19b-3e7f-43f2-a709-dfbf7d2d541b"
+      ],
+      "url": "https://claude.ai/artifact/W9ooxgaSzE5sJ1Au6sQmjG",
+      "src": "src/safe-vibecoding.html",
+      "page": "docs/safe-vibecoding.html"
     }
   ]
 }
