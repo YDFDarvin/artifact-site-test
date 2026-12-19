@@ -6,10 +6,10 @@
 - **src file**: the page content, exactly as published to claude.ai.
 - **Pages file**: the `docs/` copy that GitHub Pages serves.
 - **Sync hook**: `scripts/artifact-sync.py`, called by Claude Code before and after the Artifact tool.
-- **Builder**: a person outside engineering (PM, designer, support, marketing) who changes software with an AI agent.
-- **Lane**: an access level for builder work, set by blast radius: L0 Playground, L1 Internal tool, L2 Safe paths, L3 Core.
-- **Blast radius**: the number of users and systems that a bad change can damage.
-- **Safe path**: a repo path that builders can change through a PR, for example copy, i18n, design tokens, flags.
-- **Graduation**: the move of a prototype from L0 to an owned product, triggered by personal data, writes to production, team dependence or age over 90 days.
-- **Fitness test**: an automated test that fails the build when code breaks an architecture rule.
-- **Code owner**: the engineer team that approves a merge and owns the runtime of a path.
+- **Builder**: a person outside engineering (PM, designer, support, marketing) who changes the product code with an AI agent.
+- **Green path**: a repo path that a builder can change through a PR. An engineer approves the merge.
+- **Amber path**: a repo path that a builder changes only with an engineer next to them. It needs 2 approvals.
+- **Red path**: a repo path that only engineers can push to. A GitHub push ruleset blocks other users.
+- **Push ruleset**: a GitHub rule that rejects a push that changes listed file paths. Listed teams can bypass it.
+- **Code owner**: the engineer team that must approve a merge for a path, as set in CODEOWNERS.
+- **builder-ok**: a ticket label. The engineer sets it on tickets that change only green paths.
