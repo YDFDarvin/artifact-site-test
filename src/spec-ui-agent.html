@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Spec-only UI Agent v1.0.0</title>
-<meta name="claude:search" content="Architecture for an AI agent that lets non-engineers build product UI only from a fixed component catalog, through MCP tools that edit a JSON page spec. A dark, diagram-first page with the architecture, the open-source tool stack, the MCP tool list, a chat example and TypeScript code for the catalog, MCP server and agent. Also called generative UI, json-render or A2UI style page builder.">
+<title>Spec-only UI Agent v2.0.0</title>
+<meta name="claude:search" content="Plan for non-engineers to change a website UI through the Claude app and an MCP connector, with no code access. A dark, diagram-first page with the stack (Claude app, ui-spec MCP server, json-render, ReUI, GitLab CI), the architecture on AWS EKS, a chat example, the allowed tools and code sketches. Also called a generative UI page editor.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
 <style>
 :root{--bg:#05070d;--panel:#0a0f1a;--panel2:#0d1424;--cv:#04060b;--line:#1c2638;--line2:#263247;--ink:#e6eaf2;--muted:#93a0b4;--dim:#64748b;
@@ -38,50 +38,27 @@ svg text{font-family:var(--f-sans)}.zl{font:600 10.5px var(--f-mono);letter-spac
 <div class="wrap">
 
 <style>
-.ans{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
-.yes{border-radius:12px;background:var(--ok-f);border:1px solid color-mix(in srgb,var(--ok) 50%,transparent);padding:10px 18px;font:700 22px var(--f-sans);color:var(--ok-i);text-align:center}
-.ans p{margin:0;font:500 16px/1.4 var(--f-sans)}
-.no{display:flex;flex-wrap:wrap;gap:6px}
-@media (max-width:720px){.ans{grid-template-columns:1fr}}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}
+.pk{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.pk .t{display:flex;align-items:center;gap:9px}
+.pk .l{font:500 11px var(--f-mono);color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+.pk b{font:600 15px var(--f-sans)}
+.pk span{font:12.5px var(--f-sans);color:var(--muted)}
+.pk code{font:11.5px var(--f-mono);color:var(--vi-i)}
 </style>
 <header style="display:flex;flex-direction:column;gap:6px">
-  <div class="eyebrow">v1.0.0 · 2026-12-20</div>
-  <h1>Spec-only UI agent: non-techies build UI without code</h1>
+  <div class="eyebrow">v2.0.0 · 2026-12-20</div>
+  <h1>Non-techies change the website UI through Claude chat and MCP, with no code access</h1>
 </header>
 <section class="panel">
-  <div class="ans"><div class="yes">JSON<br>not code</div>
-  <p>The agent has only MCP tools. Each tool edits a JSON page spec. The catalog schema validates every change. The MR contains only JSON.</p></div>
-  <div class="no" id="no"></div>
+  <div class="ph"><span class="num">1</span><h2>The stack</h2></div>
+  <div class="picks" id="picks"></div>
 </section>
 
 <section class="panel">
-  <div class="ph"><span class="num">1</span><h2>Architecture</h2><span class="eyebrow">AWS EKS · data stays in AWS · only model calls go to Anthropic</span></div>
+  <div class="ph"><span class="num">2</span><h2>Architecture</h2><span class="eyebrow">Code and data stay on AWS. Chats and model calls go to Anthropic.</span></div>
   <div class="lg" id="lg"></div>
-  <div class="scroll cv"><svg id="arch" viewBox="0 0 1220 420" style="min-width:1060px" role="img" aria-label="Spec-only UI agent architecture"></svg></div>
-</section>
-
-<style>
-.tt{display:grid;grid-template-columns:minmax(120px,.8fr) minmax(180px,1.3fr) minmax(160px,1.3fr);gap:4px;min-width:600px}
-.tt div{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:7px 10px;font:12.5px var(--f-sans);display:flex;align-items:center;gap:8px}
-.tt .h{background:none;border:0;font:500 11px var(--f-mono);color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
-.tt code{font:12px var(--f-mono);color:var(--vi-i)}
-.tt .n{color:var(--muted);font-size:12px}
-</style>
-<section class="panel">
-  <div class="ph"><span class="num">2</span><h2>Tools: all existing, all self-hosted</h2></div>
-  <div class="scroll"><div class="tt" id="tt"></div></div>
-</section>
-
-<style>
-.mcp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:6px}
-.mt{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:3px}
-.mt code{font:600 12px var(--f-mono);color:var(--ok-i)}
-.mt span{font:12px var(--f-sans);color:var(--muted)}
-.mt.x code{color:var(--rd-i);text-decoration:line-through}
-</style>
-<section class="panel">
-  <div class="ph"><span class="num">3</span><h2>MCP server <code style="font:600 14px var(--f-mono);color:var(--vi-i)">ui-spec</code>: the only tools the agent has</h2></div>
-  <div class="mcp" id="mcp"></div>
+  <div class="scroll cv"><svg id="arch" viewBox="0 0 1200 420" style="min-width:1040px" role="img" aria-label="Architecture"></svg></div>
 </section>
 
 <style>
@@ -92,54 +69,65 @@ svg text{font-family:var(--f-sans)}.zl{font:600 10.5px var(--f-mono);letter-spac
 .msg.t{font:11.5px/1.5 var(--f-mono);background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
 .msg.t b{color:var(--ok-i);font-weight:600}.msg.t i{color:var(--am-i);font-style:normal}
 .msg.a{background:var(--panel2);border:1px solid var(--line)}
+.msg.p{background:var(--tl-f);border:1px dashed var(--tl);color:var(--tl-i);font:12px var(--f-mono)}
 pre{margin:0;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;font:11.5px/1.55 var(--f-mono);color:var(--ink);overflow-x:auto}
 pre .c{color:var(--dim)}pre .k{color:var(--vi-i)}pre .s{color:var(--ok-i)}pre .r{color:var(--rd-i)}pre .a{color:var(--am-i)}
 .fh{font:600 12px var(--f-mono);color:var(--muted);margin:0 0 -6px}
 @media (max-width:900px){.ex{grid-template-columns:1fr}}
 </style>
 <section class="panel">
-  <div class="ph"><span class="num">4</span><h2>Example: "Add a Talk to sales form"</h2><span class="eyebrow">Chat → tool calls → spec → MR</span></div>
+  <div class="ph"><span class="num">3</span><h2>How a non-techie changes the site</h2><span class="eyebrow">In the Claude app</span></div>
   <div class="ex">
     <div class="chat" id="chat"></div>
     <div style="display:flex;flex-direction:column;gap:10px">
-<p class="fh">specs/pages/pricing.json (MR !42 diff)</p>
-<pre>{
-  <span class="k">"root"</span>: <span class="s">"page"</span>,
-  <span class="k">"elements"</span>: {
-    <span class="k">"page"</span>:  { <span class="k">"type"</span>: <span class="s">"Section"</span>, <span class="k">"props"</span>: { <span class="k">"title"</span>: <span class="s">"Pricing"</span> },
-               <span class="k">"children"</span>: [<span class="s">"intro"</span>, <span class="a">"contact"</span>] },
-    <span class="k">"intro"</span>: { <span class="k">"type"</span>: <span class="s">"Text"</span>, <span class="k">"props"</span>: { <span class="k">"value"</span>: <span class="s">"Plans for 5 to 500 people."</span> },
-               <span class="k">"children"</span>: [] },
-<span class="a">+   "contact": { "type": "FormStub", "children": [],
-+     "props": { "title": "Talk to sales",
-+       "fields": [{ "label": "Email", "type": "email" },
-+                  { "label": "Team size", "type": "number" }],
-+       "disabled": true, "ticket": "TBD-123" } }</span>
-  }
-}</pre>
+<p class="fh">MR !42 changes 1 file: specs/pages/pricing.json</p>
+<pre>  "children": [<span class="a">"contact"</span>, "intro"]
+<span class="a">+ "contact": {
++   "type": "FormStub",
++   "props": {
++     "title": "Talk to sales",
++     "fields": [{ "label": "Email", "type": "email" },
++                { "label": "Team size", "type": "number" }],
++     "disabled": true,
++     "ticket": "TBD-123"
++   },
++   "children": []
++ }</span></pre>
     </div>
   </div>
 </section>
 
+<style>
+.mcp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:6px}
+.mt{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:3px}
+.mt code{font:600 12px var(--f-mono);color:var(--ok-i)}
+.mt span{font:12px var(--f-sans);color:var(--muted)}
+.mt.x{border-color:color-mix(in srgb,var(--rd) 40%,transparent);background:var(--rd-f)}.mt.x code{color:var(--rd-i)}
+</style>
 <section class="panel">
-  <div class="ph"><span class="num">5</span><h2>Code: catalog, MCP tool, agent</h2><span class="eyebrow">TypeScript · ~120 lines total</span></div>
+  <div class="ph"><span class="num">4</span><h2>What the non-techie can do: the connector tools</h2><span class="eyebrow">Nothing else exists</span></div>
+  <div class="mcp" id="mcp"></div>
+</section>
+
+<section class="panel">
+  <div class="ph"><span class="num">5</span><h2>Code</h2><span class="eyebrow">Sketch from library docs · not run</span></div>
   <div class="ex">
     <div style="display:flex;flex-direction:column;gap:10px">
-<p class="fh">catalog.ts: what the agent can use</p>
+<p class="fh">catalog.ts: the only components Claude can place</p>
 <pre><span class="k">import</span> { defineCatalog } <span class="k">from</span> <span class="s">"@json-render/core"</span>;
 <span class="k">import</span> { schema } <span class="k">from</span> <span class="s">"@json-render/react/schema"</span>;
 <span class="k">import</span> { z } <span class="k">from</span> <span class="s">"zod"</span>;
 
 <span class="k">export const</span> props = {
-  Section: z.object({ title: z.string().max(80) }),
-  Text:    z.object({ value: z.string().max(400) }),
-  Button:  z.object({ label: z.string(), href: z.string().startsWith(<span class="s">"/"</span>) }),
+  Section:  z.object({ title: z.string().max(80) }),
+  Text:     z.object({ value: z.string().max(400) }),
+  Button:   z.object({ label: z.string(), href: z.string().startsWith(<span class="s">"/"</span>) }),
   FormStub: z.object({
     title:  z.string(),
     fields: z.array(z.object({ label: z.string(),
             type: z.enum([<span class="s">"text"</span>, <span class="s">"email"</span>, <span class="s">"number"</span>]) })).max(10),
-<span class="r">    disabled: z.literal(true),               // always off
-    ticket:   z.string().regex(/^TBD-\d+$/), // engineer adds logic</span>
+<span class="r">    disabled: z.literal(true),
+    ticket:   z.string().regex(/^TBD-\d+$/),</span>
   }),
 };
 
@@ -148,64 +136,71 @@ pre .c{color:var(--dim)}pre .k{color:var(--vi-i)}pre .s{color:var(--ok-i)}pre .r
     Section:  { props: props.Section,  description: <span class="s">"Page section"</span> },
     Text:     { props: props.Text,     description: <span class="s">"Paragraph"</span> },
     Button:   { props: props.Button,   description: <span class="s">"Link to an internal page"</span> },
-    FormStub: { props: props.FormStub, description: <span class="s">"New form. Disabled until the ticket is done"</span> },
+    FormStub: { props: props.FormStub, description: <span class="s">"New form, disabled"</span> },
   },
   actions: {},
-});</pre>
-<p class="fh">agent.ts: Claude Agent SDK, MCP only</p>
-<pre><span class="k">import</span> { query } <span class="k">from</span> <span class="s">"@anthropic-ai/claude-agent-sdk"</span>;
+});
+<span class="c">// registry.tsx maps each name to a ReUI component that
+// engineers installed: npx shadcn@latest add @reui/&lt;name&gt;</span></pre>
+<p class="fh">.gitlab-ci.yml</p>
+<pre>stages: [check, preview, deploy]
 
-<span class="k">for await</span> (<span class="k">const</span> m <span class="k">of</span> query({
-  prompt: userMessage,
-  options: {
-    mcpServers: { <span class="s">"ui-spec"</span>: { type: <span class="s">"http"</span>,
-      url: <span class="s">"http://ui-spec.sandbox.svc:8080/mcp"</span> } },
-    allowedTools: [<span class="s">"mcp__ui-spec"</span>],
-<span class="r">    disallowedTools: ["Bash", "Read", "Write", "Edit",
-                      "WebFetch", "WebSearch"],</span>
-    systemPrompt: <span class="s">"Change pages only with ui-spec tools."</span>,
-  },
-})) stream(m); <span class="c">// auth: CLAUDE_CODE_OAUTH_TOKEN of the user</span></pre>
+spec-check:            <span class="c"># same Zod catalog as ui-spec</span>
+  stage: check
+  rules: [{ changes: [<span class="s">"specs/**/*.json"</span>] }]
+  script: [npm ci, npx tsx scripts/check-specs.ts]
+
+screenshots:           <span class="c"># 1 PNG per changed page</span>
+  stage: preview
+  script: [npm ci, npx playwright test e2e/specs.spec.ts]
+  artifacts: { paths: [screenshots/] }
+
+deploy-stage:
+  stage: deploy
+  rules: [{ if: <span class="s">'$CI_COMMIT_BRANCH == "main"'</span> }]
+  script: [helm upgrade --install web ./chart -n stage
+           --set image.tag=$CI_COMMIT_SHA]</pre>
     </div>
     <div style="display:flex;flex-direction:column;gap:10px">
-<p class="fh">ui-spec server: add_element (rules live here, not in the prompt)</p>
-<pre><span class="k">import</span> { McpServer } <span class="k">from</span> <span class="s">"@modelcontextprotocol/sdk/server/mcp.js"</span>;
-<span class="k">import</span> { props } <span class="k">from</span> <span class="s">"./catalog"</span>;
-
-<span class="k">const</span> server = <span class="k">new</span> McpServer({ name: <span class="s">"ui-spec"</span>, version: <span class="s">"1.0.0"</span> });
+<p class="fh">ui-spec server: the rules are in code, not in the prompt</p>
+<pre><span class="k">const</span> server = <span class="k">new</span> McpServer({ name: <span class="s">"ui-spec"</span>, version: <span class="s">"1.0.0"</span> });
+registerJsonRenderResource(server, { catalog }); <span class="c">// preview in Claude</span>
 
 server.registerTool(<span class="s">"add_element"</span>, {
   description: <span class="s">"Add a catalog component to a page"</span>,
   inputSchema: { page: z.string(), parentId: z.string(),
-    index: z.number().int(), type: z.enum(["Section", "Text", "Button", "FormStub"]),
+    index: z.number().int(),
+    type: z.enum([<span class="s">"Section"</span>, <span class="s">"Text"</span>, <span class="s">"Button"</span>, <span class="s">"FormStub"</span>]),
     props: z.record(z.unknown()) },
-}, <span class="k">async</span> ({ page, parentId, index, type, props: input }) =&gt; {
-<span class="a">  if (type === "FormStub") {             // server sets it,
-    input.disabled = true;               // the agent cannot
-    input.ticket = await tracker.create( // e.g. TBD-123
-      { title: input.title, page });
+}, <span class="k">async</span> ({ page, parentId, index, type, props: input }, ctx) =&gt; {
+<span class="a">  if (type === "FormStub") {
+    input.disabled = true;                       // Claude cannot change
+    input.ticket = await tracker.create(input);  // returns TBD-123
   }</span>
   <span class="k">const</span> ok = props[type].safeParse(input);
   <span class="k">if</span> (!ok.success) <span class="k">return</span> err(ok.error.message);
-  <span class="k">const</span> id = <span class="k">await</span> drafts.insert(session, page,
-    { type, props: ok.data, children: [] }, parentId, index);
-  preview.reload(session, page);
-  <span class="k">return</span> text(<span class="s">`added ${id}`</span>);
+  <span class="k">await</span> drafts.insert(ctx.user, page, type, ok.data, parentId, index);
+  <span class="k">return</span> renderPreview(<span class="k">await</span> drafts.get(ctx.user, page));
+});
+
+server.registerTool(<span class="s">"create_mr"</span>, {
+  description: <span class="s">"Open a GitLab MR with the draft page"</span>,
+  inputSchema: { page: z.string(), title: z.string() },
+}, <span class="k">async</span> ({ page, title }, ctx) =&gt; {
+  <span class="k">const</span> spec = <span class="k">await</span> drafts.get(ctx.user, page);
+<span class="r">  const path = `specs/pages/${page}.json`;     // only path it writes</span>
+  <span class="k">const</span> mr = <span class="k">await</span> gitlab.commitAndOpenMr({ path, spec, title,
+    branch: <span class="s">`spec/${ctx.user}-${page}`</span>, author: ctx.user });
+  <span class="k">return</span> text(<span class="s">`MR !${mr.iid}`</span>);
 });</pre>
-<p class="fh">product app: same renderer on stage and prod</p>
-<pre><span class="k">const</span> spec = <span class="k">await</span> loadSpec(<span class="s">`specs/pages/${slug}.json`</span>);
-<span class="k">return</span> &lt;Renderer spec={spec} registry={registry} /&gt;;
-<span class="c">// FormStub renders disabled with a "TBD-123" badge</span></pre>
+<p class="fh">.gitlab/CODEOWNERS</p>
+<pre>[Specs]
+/specs/   @web-engineers</pre>
     </div>
   </div>
 </section>
 
-<section class="panel">
-  <div class="ph"><span class="num">6</span><h2>Engineer: turn a stub into a live form</h2></div>
-  <div class="scroll cv"><svg id="eng" viewBox="0 0 1220 120" style="min-width:960px" role="img" aria-label="Stub to live form steps"></svg></div>
-</section>
-
-<div class="note">Library names come from their docs. Limits, names, paths and the TBD format are examples. Use your own.</div>
+<div class="note">Paths, names, limits and the TBD format are examples. Use your own.</div>
 </div>
 
 <script>
@@ -261,85 +256,69 @@ const I={
  git:'<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/>'
 };
 const svgI=(k,s)=>`<svg viewBox="0 0 24 24" width="${s||16}" height="${s||16}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+const ic=(k,c)=>`<span class="ic c-${c}">${svgI(k)}</span>`;
 const C=k=>`var(--${k})`,CI=k=>`var(--${k}-i)`,CF=k=>`var(--${k}-f)`;
 const node=(x,y,w,i,c,t,sub)=>`<rect x="${x}" y="${y}" width="${w}" height="50" rx="9" fill="var(--panel)" stroke="var(--line2)"/><rect x="${x+8}" y="${y+10}" width="30" height="30" rx="8" fill="${CF(c)}" stroke="${C(c)}" stroke-opacity=".5"/><g transform="translate(${x+15},${y+17})" color="${CI(c)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[i]}</svg></g><text class="nt" x="${x+46}" y="${y+22}">${t}</text><text class="ns" x="${x+46}" y="${y+38}">${sub}</text>`;
 const mk=(id,c)=>`<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${C(c)}"/></marker>`;
 
-$("no").innerHTML=[["code","No code writes"],["server","No shell"],["git","No repo access"],["box","No sandbox VM needed"]].map(x=>`<span class="chip c-ok">${svgI(x[0],12)}${x[1]}</span>`).join("");
+$("picks").innerHTML=[
+ ["mon","bl","Chat","Claude app","claude.ai and Claude Desktop. Not Claude Code. Each non-techie uses their own Team seat."],
+ ["plug","vi","Connector","ui-spec MCP server","Your server on EKS. The org owner adds it as a custom connector in Claude."],
+ ["layers","am","UI engine","json-render","Catalog with Zod, page specs, renderer, preview in Claude as an MCP App."],
+ ["palette","tl","Components","ReUI","Engineers install chosen components: <code>npx shadcn@latest add @reui/&lt;name&gt;</code>"],
+ ["check","pk","CI","GitLab CI","Runners on EKS. Spec check, screenshots, deploy to stage."]
+].map(p=>`<div class="pk"><div class="t">${ic(p[0],p[1])}<span class="l">${p[2]}</span></div><b>${p[3]}</b><span>${p[4]}</span></div>`).join("");
 
-/* 1 architecture */
-const EK=[["bl","chat"],["vi","MCP tool call"],["am","spec write"],["tl","render"],["pk","MR, release"]];
+const EK=[["bl","chat"],["vi","MCP call"],["am","draft write"],["tl","preview"],["pk","MR, release"]];
 $("lg").innerHTML=EK.map(e=>`<span><i style="--c:${C(e[0])}"></i>${e[1]}</span>`).join("");
 {
- const W=160,s=[`<defs>${["bl","vi","am","tl","pk","sl"].map(c=>mk("a"+c,c)).join("")}</defs>`];
- s.push(`<rect x="205" y="40" width="820" height="232" rx="12" fill="${CF("vi")}" stroke="${C("vi")}" stroke-opacity=".45"/><text class="zl" x="219" y="60" fill="${CI("vi")}">SANDBOX NAMESPACE · EKS</text>`);
- s.push(`<rect x="615" y="292" width="600" height="112" rx="12" fill="${CF("tl")}" stroke="${C("tl")}" stroke-opacity=".45"/><text class="zl" x="629" y="312" fill="${CI("tl")}">ENGINEER ZONE</text>`);
+ const W=150,s=[`<defs>${["bl","vi","am","tl","pk"].map(c=>mk("a"+c,c)).join("")}</defs>`];
+ const Z=[[200,40,190,232,"bl","ANTHROPIC CLOUD"],[410,40,775,232,"vi","AWS EKS · SANDBOX NAMESPACE"],[410,292,775,112,"pk","AWS EKS · GITLAB, STAGE, PROD"]];
+ Z.forEach(z=>s.push(`<rect x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" rx="12" fill="${CF(z[4])}" stroke="${C(z[4])}" stroke-opacity=".45"/><text class="zl" x="${z[0]+14}" y="${z[1]+20}" fill="${CI(z[4])}">${z[5]}</text>`));
  const N={
-  u:[20,80,W,"user","bl","Non-techie","prompts, clicks"],
-  ui:[225,80,W,"mon","bl","Chat UI","AI Elements"],
-  ag:[430,80,W,"bot","vi","Agent","Claude Agent SDK"],
-  mc:[635,80,W,"plug","vi","MCP ui-spec","validates catalog"],
-  db:[840,80,W,"db","am","Draft store","Postgres"],
-  tk:[635,190,140,"tag","am","Tracker","TBD-123"],
-  pv:[840,190,W,"eye","tl","Preview","json-render"],
-  mr:[635,330,W,"git","pk","GitLab MR","JSON diff only"],
-  ci:[840,330,W,"check","pk","CI","same catalog check"],
-  rv:[1045,330,W,"ucheck","pk","Engineer review","then stage, prod"]};
- const P=(k,sd)=>{const n=N[k];return sd=="r"?[n[0]+n[2],n[1]+25]:sd=="l"?[n[0],n[1]+25]:sd=="t"?[n[0]+n[2]/2,n[1]]:[n[0]+n[2]/2,n[1]+50]};
+  u:[20,80,"user","bl","Non-techie","types in chat"],
+  cl:[220,80,"mon","bl","Claude app","Team seat"],
+  pv:[220,190,"eye","tl","Preview","MCP App in chat"],
+  lb:[430,80,"lock","vi","ALB + SSO","OAuth, HTTPS"],
+  ui:[625,80,"plug","vi","ui-spec MCP","catalog check"],
+  db:[820,80,"db","am","Drafts","Postgres"],
+  tk:[625,190,"tag","am","Tracker","TBD-123"],
+  mr:[430,332,"git","pk","GitLab MR","1 JSON file"],
+  ci:[625,332,"check","pk","GitLab CI","check, screenshot"],
+  rv:[820,332,"ucheck","pk","Code owner","approves"],
+  pr:[1015,332,"server","pk","Stage, prod","json-render + ReUI"]};
+ const P=(k,sd)=>{const n=N[k];return sd=="r"?[n[0]+W,n[1]+25]:sd=="l"?[n[0],n[1]+25]:sd=="t"?[n[0]+W/2,n[1]]:[n[0]+W/2,n[1]+50]};
  const ln=(a,b,c)=>s.push(`<path d="M${a[0]},${a[1]} L${b[0]},${b[1]}" fill="none" stroke="${C(c)}" stroke-width="1.6" marker-end="url(#a${c})"/>`);
- ln(P("u","r"),P("ui","l"),"bl");ln(P("ui","r"),P("ag","l"),"bl");ln(P("ag","r"),P("mc","l"),"vi");ln(P("mc","r"),P("db","l"),"am");
- ln([705,130],[705,190],"vi");ln(P("db","b"),P("pv","t"),"tl");
- s.push(`<path d="M840,215 L800,215 L800,250 L305,250 L305,134" fill="none" stroke="var(--tl)" stroke-width="1.6" marker-end="url(#atl)"/>`);
- s.push(`<path d="M790,130 L790,170 L1012,170 L1012,282 L715,282 L715,326" fill="none" stroke="var(--pk)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#apk)"/>`);
- ln(P("mr","r"),P("ci","l"),"pk");ln(P("ci","r"),P("rv","l"),"pk");
- s.push(`<text class="el" x="905" y="164" fill="var(--pk-i)">create_mr</text><text class="el" x="430" y="244" fill="var(--tl-i)">iframe, own domain</text>`);
- s.push(`<text class="ns" x="325" y="164">Agent tools: ui-spec only</text><text class="ns" x="325" y="180">No Bash, Read, Write, Edit, Web</text>`);
- Object.values(N).forEach(n=>s.push(node(n[0],n[1],n[2],n[3],n[4],n[5],n[6])));
+ ln(P("u","r"),P("cl","l"),"bl");ln(P("cl","r"),P("lb","l"),"vi");ln(P("lb","r"),P("ui","l"),"vi");ln(P("ui","r"),P("db","l"),"am");
+ ln(P("ui","b"),P("tk","t"),"vi");ln(P("cl","b"),P("pv","t"),"tl");
+ s.push(`<path d="M760,130 L760,160 L1000,160 L1000,284 L505,284 L505,328" fill="none" stroke="var(--pk)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#apk)"/>`);
+ s.push(`<text class="el" x="880" y="154" fill="var(--pk-i)">create_mr</text>`);
+ ln(P("mr","r"),P("ci","l"),"pk");ln(P("ci","r"),P("rv","l"),"pk");ln(P("rv","r"),P("pr","l"),"pk");
+ s.push(`<text class="ns" x="820" y="206">Only ui-spec tools.</text><text class="ns" x="820" y="222">No code, shell, files.</text><text class="ns" x="820" y="238">Writes only specs/.</text>`);
+ Object.values(N).forEach(n=>s.push(node(n[0],n[1],W,n[2],n[3],n[4],n[5])));
  $("arch").innerHTML=s.join("");
 }
 
-/* 2 tools */
-$("tt").innerHTML=["Layer","Tool","Note"].map(h=>`<div class="h">${h}</div>`).join("")+[
- ["Chat + preview","<code>AI Elements</code>","Conversation, PromptInput, WebPreview"],
- ["Agent","<code>@anthropic-ai/claude-agent-sdk</code>","each user's own seat"],
- ["MCP server","<code>@modelcontextprotocol/sdk</code>","1 pod, sandbox namespace"],
- ["Catalog + renderer","<code>@json-render/core</code>, <code>/react</code>, <code>/shadcn</code>","Zod schema per component"],
- ["Draft store","Postgres (RDS)","1 draft spec per user per page"],
- ["Git","GitLab self-managed","MR through the GitLab API"],
- ["Tickets","your tracker API","creates TBD-123"],
- ["Runtime","EKS namespace","NetworkPolicy: no route to stage or prod"]
-].map(r=>`<div>${r[0]}</div><div>${r[1]}</div><div class="n">${r[2]}</div>`).join("");
-
-/* 3 mcp tools */
-$("mcp").innerHTML=[
- ["list_components()","catalog names, props, descriptions"],
- ["get_page(page)","current draft spec"],
- ["add_element(page, parentId, index, type, props)","validate, insert, reload preview"],
- ["update_props(page, id, props)","validate, update"],
- ["move_element(page, id, parentId, index)","drag and drop from the iframe uses this"],
- ["remove_element(page, id)","delete from the spec"],
- ["preview_url(page)","iframe address"],
- ["create_mr(page, title)","commit spec to a branch, open MR"],
- ["write_file · bash · fetch","not present",1]
-].map(t=>`<div class="mt${t[2]?" x":""}"><code>${t[0]}</code><span>${t[1]}</span></div>`).join("");
-
-/* 4 chat */
 $("chat").innerHTML=[
- ["u","Add a “Talk to sales” form under the intro. Fields: email and team size."],
+ ["u","On the pricing page, add a “Talk to sales” form under the intro. Fields: email and team size."],
  ["t","<b>get_page</b>(\"pricing\")"],
- ["t","<b>add_element</b>(\"pricing\", \"page\", 2, \"FormStub\",<br>&nbsp;{ title: \"Talk to sales\", fields: [email, number] })<br><i>server → disabled: true, ticket: TBD-123</i>"],
- ["a","Added the form. It is disabled until TBD-123 is done. Check the preview."],
- ["u","Create the MR."],
- ["t","<b>create_mr</b>(\"pricing\", \"Talk to sales form\") → <i>MR !42</i>"],
+ ["t","<b>add_element</b>(\"pricing\", \"page\", 2, \"FormStub\", { title, fields })<br><i>server sets disabled: true, ticket: TBD-123</i>"],
+ ["p","[ preview of the pricing page renders here, form greyed out ]"],
+ ["a","The form is on the page. It stays disabled until TBD-123 is done."],
+ ["u","Move it above the intro. Then create the MR."],
+ ["t","<b>move_element</b>(\"pricing\", \"contact\", \"page\", 0)<br><b>create_mr</b>(\"pricing\", \"Talk to sales form\") → <i>MR !42</i>"],
  ["a","MR !42 is open. An engineer reviews it."]
 ].map(m=>`<div class="msg ${m[0]}">${m[1]}</div>`).join("");
 
-/* 6 engineer steps */
-{
- const st=[["tag","am","Take TBD-123","from the tracker"],["code","tl","Build SalesForm","API, validation, tests"],["layers","tl","Add to catalog","engineer catalog only"],["route","pk","Swap in spec","FormStub → SalesForm"],["rocket","pk","Release","stage, then prod"]];
- const s=[`<defs>${mk("e1","sl")}</defs>`],W=200,xs=i=>14+i*240;
- st.forEach((p,i)=>{if(i<4)s.push(`<path d="M${xs(i)+W},55 L${xs(i+1)},55" stroke="var(--sl)" stroke-width="1.6" marker-end="url(#e1)"/>`);s.push(node(xs(i),30,W,p[0],p[1],p[2],p[3]));});
- $("eng").innerHTML=s.join("");
-}
+$("mcp").innerHTML=[
+ ["list_components()","show the catalog"],
+ ["get_page(page)","read the draft"],
+ ["add_element(page, parentId, index, type, props)","place a catalog component"],
+ ["update_props(page, id, props)","change text, label, link"],
+ ["move_element(page, id, parentId, index)","change the order"],
+ ["remove_element(page, id)","delete from the page"],
+ ["create_mr(page, title)","send the draft for review"],
+ ["no file, code, shell or web tools","Claude cannot change code",1]
+].map(t=>`<div class="mt${t[2]?" x":""}"><code>${t[0]}</code><span>${t[1]}</span></div>`).join("");
 }
 </script>
