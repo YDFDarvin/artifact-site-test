@@ -1,8 +1,8 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Spec-only UI Agent v4.0.0</title>
-<meta name="claude:search" content="End-to-end design for non-engineers who change a website UI through the Claude app and a custom MCP server, with no code access. A dark page with a C4 dynamic diagram of the live preview flow and the MR release flow, exact file changes, 2 JSON files per component for layout and style, agent tools, isolation, versioning and removal rules, and SQL and NestJS sketches.">
+<title>Spec-only UI Agent v5.0.0</title>
+<meta name="claude:search" content="End-to-end design for non-engineers who change a website UI through the Claude app and a custom MCP server, with no code access. A dark page with a C4 dynamic diagram from chat to live preview, MR, stage and prod, exact JSON changes, component files, agent tools, guarantees with documentation links, and SQL and NestJS sketches.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
 <style>
 :root{--bg:#05070d;--panel:#0a0f1a;--panel2:#0d1424;--cv:#04060b;--line:#1c2638;--line2:#263247;--ink:#e6eaf2;--muted:#93a0b4;--dim:#64748b;
@@ -44,12 +44,13 @@ svg text{font-family:var(--f-sans)}.zl{font:600 10.5px var(--f-mono);letter-spac
 .links a b{color:var(--ink);font-weight:600;margin-right:6px}
 </style>
 <header style="display:flex;flex-direction:column;gap:6px">
-  <div class="eyebrow">v4.0.0 · 2026-12-20</div>
-  <h1>End to end: a chat request becomes a live preview, then an MR, then stage and prod</h1>
+  <div class="eyebrow">v5.0.0 · 2026-12-20</div>
+  <h1>Chat → live preview → MR → stage → prod</h1>
   <div class="links" id="links"></div>
 </header>
 
 <style>
+.sfs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sf{display:flex;flex-direction:column;gap:2px;font:11.5px/1.5 var(--f-mono);color:var(--ci);background:var(--cf);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);border-radius:10px;padding:8px 10px}@media (max-width:860px){.sfs{grid-template-columns:1fr}}
 .steps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .fl{border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:5px;background:var(--cf);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
 .fl h3{color:var(--ci)}
@@ -59,27 +60,13 @@ svg text{font-family:var(--f-sans)}.zl{font:600 10.5px var(--f-mono);letter-spac
 @media (max-width:860px){.steps{grid-template-columns:1fr}}
 </style>
 <section class="panel">
-  <div class="ph"><span class="num">1</span><h2>Dynamic diagram (C4): 2 flows in 1 picture</h2><span class="eyebrow">Example: Anna, pricing page</span></div>
+  <div class="ph"><span class="num">1</span><h2>C4 dynamic diagram</h2><span class="eyebrow">Drafts DB: live preview · MR: review · Config DB: runtime, rollback</span></div>
   <div class="lg" id="lg"></div>
   <div class="scroll cv"><svg id="e2e" viewBox="0 0 1380 650" style="min-width:1180px" role="img" aria-label="End-to-end dynamic diagram"></svg></div>
-  <div class="steps">
-    <div class="fl c-bl"><h3>Flow 1 · Vibe: live, like Figma</h3><div id="f1"></div></div>
-    <div class="fl c-pk"><h3>Flow 2 · Release: MR to prod</h3><div id="f2"></div></div>
-  </div>
+  <div class="sfs" id="steps"></div>
 </section>
 
-<style>
-.opt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.op{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:5px}
-.op.pick{border-color:var(--ok);background:var(--ok-f)}
-.op b{font:600 14px var(--f-sans)}.op .y{color:var(--ok-i);font:12.5px var(--f-sans)}.op .n{color:var(--rd-i);font:12.5px var(--f-sans)}
-.op .tg{align-self:flex-start;font:600 10.5px var(--f-mono);border-radius:5px;padding:1px 6px;background:var(--ok);color:#05070d}
-@media (max-width:860px){.opt{grid-template-columns:1fr}}
-</style>
-<section class="panel">
-  <div class="ph"><span class="num">2</span><h2>DB, Git or both?</h2></div>
-  <div class="opt" id="opt"></div>
-</section>
+
 
 <style>
 .ab{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(220px,1.2fr) minmax(220px,1.2fr);gap:6px;min-width:700px}
@@ -91,7 +78,7 @@ pre{margin:0;background:var(--panel2);border:1px solid var(--line);border-radius
 pre .c{color:var(--dim)}pre .k{color:var(--vi-i)}pre .s{color:var(--ok-i)}pre .r{color:var(--rd-i)}pre .a{color:var(--am-i)}pre .g{color:var(--ok-i)}
 </style>
 <section class="panel">
-  <div class="ph"><span class="num">3</span><h2>A → B: chat, tool call, exact change</h2></div>
+  <div class="ph"><span class="num">2</span><h2>A → B: chat, tool call, exact change</h2></div>
   <div class="scroll"><div class="ab" id="ab"></div></div>
 </section>
 
@@ -105,17 +92,12 @@ pre .c{color:var(--dim)}pre .k{color:var(--vi-i)}pre .s{color:var(--ok-i)}pre .r
 @media (max-width:860px){.files{grid-template-columns:1fr}}
 </style>
 <section class="panel">
-  <div class="ph"><span class="num">4</span><h2>Files: 2 per component for the model, logic for engineers</h2><span class="eyebrow">Model writes JSON only</span></div>
+  <div class="ph"><span class="num">3</span><h2>Files: 2 per component for the model, logic for engineers</h2><span class="eyebrow">Model writes JSON only</span></div>
   <div class="files">
     <div class="tree" id="tree"></div>
     <div class="scroll cv"><svg id="pipe" viewBox="0 0 640 330" style="min-width:560px" role="img" aria-label="How files make the page"></svg></div>
   </div>
-  <div class="files">
-<pre><span class="c">// specs/components/card/layout.json  (model)</span>
-{ <span class="k">"media"</span>: <span class="s">"top"</span>, <span class="k">"align"</span>: <span class="s">"start"</span>, <span class="k">"maxLines"</span>: 3 }
-
-<span class="c">// specs/components/card/style.json   (model)</span>
-{ <span class="k">"padding"</span>: <span class="s">"md"</span>, <span class="k">"radius"</span>: <span class="s">"lg"</span>, <span class="k">"tone"</span>: <span class="s">"default"</span>, <span class="k">"shadow"</span>: <span class="s">"sm"</span> }</pre>
+  <div>
 <pre><span class="c">// src/components/card/schema.ts  (engineer only)</span>
 <span class="k">export const</span> layout = z.object({
   media: z.enum([<span class="s">"top"</span>, <span class="s">"left"</span>, <span class="s">"none"</span>]),
@@ -137,21 +119,21 @@ pre .c{color:var(--dim)}pre .k{color:var(--vi-i)}pre .s{color:var(--ok-i)}pre .r
 .tl.x{background:var(--rd-f);border-color:color-mix(in srgb,var(--rd) 40%,transparent)}.tl.x code{color:var(--rd-i)}
 </style>
 <section class="panel">
-  <div class="ph"><span class="num">5</span><h2>Agent tools and the file each one writes</h2></div>
+  <div class="ph"><span class="num">4</span><h2>Agent tools and the file each one writes</h2></div>
   <div class="tools" id="tools"></div>
 </section>
 
 <style>
-.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.rg{border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--cf);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
-.rg h3{color:var(--ci);display:flex;gap:8px;align-items:center}
-.rg ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font:12.5px/1.4 var(--f-sans)}
-.rg code{font:11.5px var(--f-mono);color:var(--vi-i)}
-@media (max-width:960px){.rules{grid-template-columns:1fr}}
+.pr{display:grid;grid-template-columns:minmax(180px,1.1fr) minmax(220px,1.4fr) minmax(150px,.9fr);gap:4px;min-width:700px}
+.pr .h{font:500 11px var(--f-mono);color:var(--dim);text-transform:uppercase;letter-spacing:.06em;padding:0 4px}
+.pr div:not(.h){background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:7px 10px;font:12.5px/1.4 var(--f-sans)}
+.pr code{font:11.5px var(--f-mono);color:var(--vi-i)}
+.pr a{font:12px var(--f-mono)}
+.pr .own{color:var(--am-i);font:600 11px var(--f-mono)}
 </style>
 <section class="panel">
-  <div class="ph"><span class="num">6</span><h2>Isolation, versioning, removal</h2><span class="eyebrow">No blast radius</span></div>
-  <div class="rules" id="rules"></div>
+  <div class="ph"><span class="num">5</span><h2>Guarantees and proof</h2><span class="eyebrow">Doc link or your code</span></div>
+  <div class="scroll"><div class="pr" id="pr"></div></div>
   <div class="files">
 <pre><span class="c">-- same schema in drafts DB (sandbox) and config DB (stage, prod)</span>
 <span class="k">create table</span> page_versions (
@@ -253,76 +235,47 @@ $("lg").innerHTML=[["bl","Flow 1 · vibe"],["pk","Flow 2 · release"]].map(e=>`<
  Z.forEach(z=>s.push(`<rect x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" rx="12" fill="${CF(z[4])}" stroke="${C(z[4])}" stroke-opacity=".45"/><text class="zl" x="${z[0]+14}" y="${z[1]+20}" fill="${CI(z[4])}">${z[5]}</text>`));
  const N={
   nt:[20,90,"user","bl","Anna","non-techie"],
-  cl:[265,90,"mon","bl","Claude app","chat, Team seat"],
+  cl:[265,90,"mon","bl","Claude app","Team seat"],
   mp:[265,200,"eye","tl","Preview in chat","MCP App iframe"],
-  ui:[505,90,"plug","vi","ui-spec MCP","tools, Zod check"],
-  dd:[705,90,"db","vi","Drafts DB","page_versions"],
-  pa:[505,200,"mon","vi","Preview app","renders draft"],
+  ui:[505,90,"plug","vi","ui-spec MCP","your server"],
+  dd:[705,90,"db","vi","Drafts DB","v12 → v13"],
   br:[935,90,"git","am","Branch","spec/anna-pricing"],
-  mr:[935,200,"git","am","Merge request","3 JSON files"],
+  mr:[935,200,"git","am","Merge request","specs/** only"],
   ci:[935,310,"check","am","GitLab CI","schema, paths, PNG"],
   en:[1170,200,"ucheck","sl","Engineer","code owner"],
   nx:[505,520,"layers","pk","Next.js site","json-render + ReUI"],
   ns:[720,520,"server","pk","NestJS config API","GET /ui/pages/:page"],
-  cd:[935,520,"db","pk","Config DB","versions, pointers"],
-  pp:[1150,520,"flag","pk","Prod pointer","promote, rollback"]};
+  cd:[935,520,"db","pk","Config DB","stage = v13"],
+  pp:[1150,520,"flag","pk","Prod pointer","v13, rollback v12"]};
  const P=(k,sd)=>{const n=N[k];return sd=="r"?[n[0]+W,n[1]+27]:sd=="l"?[n[0],n[1]+27]:sd=="t"?[n[0]+W/2,n[1]]:[n[0]+W/2,n[1]+54]};
  const B=[];
- const ln=(a,b,c,lab,off)=>{s.push(`<path d="M${a[0]},${a[1]} L${b[0]},${b[1]}" fill="none" stroke="${C(c)}" stroke-width="1.7" marker-end="url(#m-${c})"/>`);if(lab)B.push([(a[0]+b[0])/2+(off||0),(a[1]+b[1])/2,lab,c]);};
- const pth=(d,c,lab,x,y)=>{s.push(`<path d="${d}" fill="none" stroke="${C(c)}" stroke-width="1.7" marker-end="url(#m-${c})"/>`);if(lab)B.push([x,y,lab,c]);};
- /* flow 1 */
- ln([P("nt","r")[0],P("nt","r")[1]-8],[P("cl","l")[0],P("cl","l")[1]-8],"bl","1");
- ln([P("cl","r")[0],P("cl","r")[1]-8],[P("ui","l")[0],P("ui","l")[1]-8],"bl","2");
- ln(P("ui","r"),P("dd","l"),"bl","4");
- ln(P("ui","b"),P("pa","t"),"bl","5");
- ln(P("pa","l"),P("mp","r"),"tl","6");
- /* flow 2 */
- ln([P("nt","r")[0],P("nt","r")[1]+8],[P("cl","l")[0],P("cl","l")[1]+8],"pk","7");
- ln([P("cl","r")[0],P("cl","r")[1]+8],[P("ui","l")[0],P("ui","l")[1]+8],"pk","8");
- pth(`M600,90 L600,70 L1030,70 L1030,86`,"pk","9",815,70);
- ln(P("br","b"),P("mr","t"),"pk","10");
- ln(P("mr","b"),P("ci","t"),"pk","11");
- ln(P("en","l"),P("mr","r"),"pk","12");
- ln(P("ci","b"),P("cd","t"),"pk","13",-14);
- ln(P("nx","r"),P("ns","l"),"pk","14");
+ const ln=(a,b,c,n,t,dx,dy)=>{s.push(`<path d="M${a[0]},${a[1]} L${b[0]},${b[1]}" fill="none" stroke="${C(c)}" stroke-width="1.7" marker-end="url(#m-${c})"/>`);if(n)B.push([(a[0]+b[0])/2+(dx||0),(a[1]+b[1])/2+(dy||0),n,c,t]);};
+ const pth=(d,c,n,t,x,y)=>{s.push(`<path d="${d}" fill="none" stroke="${C(c)}" stroke-width="1.7" marker-end="url(#m-${c})"/>`);if(n)B.push([x,y,n,c,t]);};
+ const o=(k,sd,dy)=>{const p=P(k,sd);return [p[0],p[1]+dy]};
+ ln(o("nt","r",-8),o("cl","l",-8),"bl","1","");
+ ln(o("cl","r",-8),o("ui","l",-8),"bl","2","");
+ ln(P("ui","r"),P("dd","l"),"bl","4","");
+ pth(`M600,144 L600,227 L459,227`,"tl","5","",600,185);
+ ln(o("nt","r",8),o("cl","l",8),"pk","6","");
+ ln(o("cl","r",8),o("ui","l",8),"pk","7","");
+ pth(`M600,90 L600,70 L1030,70 L1030,86`,"pk","8","",815,70);
+ ln(P("br","b"),P("mr","t"),"pk","9","");
+ ln(P("mr","b"),P("ci","t"),"pk","10","");
+ ln(P("en","l"),P("mr","r"),"pk","11","",0,-14);
+ ln(P("ci","b"),P("cd","t"),"pk","12","");
+ ln(P("nx","r"),P("ns","l"),"pk","13","");
  ln(P("ns","r"),P("cd","l"),"pk","");
- pth(`M1265,254 L1265,516`,"pk","15",1279,385);
+ pth(`M1265,254 L1265,516`,"pk","14","",1265,385);
  ln(P("pp","l"),P("cd","r"),"pk","");
- /* notes */
- s.push(`<text class="ns" x="705" y="178">v12 → v13, nothing deleted</text><text class="ns" x="705" y="194">drafts never reach prod</text>`);
- s.push(`<text class="ns" x="505" y="600">Next.js shows only the version that the pointer selects</text>`);
  Object.values(N).forEach(n=>s.push(node(n[0],n[1],W,n[2],n[3],n[4],n[5])));
- B.push([N.ui[0]+6,N.ui[1]+4,"3","bl"]);
- B.forEach(b=>s.push(badge(b[0],b[1],b[2],b[3])));
+ B.push([N.ui[0]+6,N.ui[1]+4,"3","bl",""]);
+ B.forEach(b=>{s.push(badge(b[0],b[1],b[2],b[3]));if(b[4]){const w=b[4].length*6.2+8;s.push(`<rect x="${b[0]+13}" y="${b[1]-8}" width="${w}" height="16" rx="4" fill="var(--cv)"/><text class="el" x="${b[0]+17}" y="${b[1]+4}" fill="${CI(b[3])}">${b[4]}</text>`);}});
  $("e2e").innerHTML=s.join("");
 }
-const step=(n,t,c)=>`<div class="st" style="--c:var(--${c})"><i>${n}</i><span>${t}</span></div>`;
-$("f1").innerHTML=[
- ["1","Anna types: “Show the plans in 3 columns.”"],
- ["2","Claude calls <code>update_props(\"pricing\", \"plans\", { columns: 3 })</code>."],
- ["3","ui-spec checks the change against <code>schema.ts</code> (Zod). If it fails, Claude gets the error."],
- ["4","ui-spec writes version v13 (parent v12) in the drafts DB."],
- ["5","ui-spec sends “pricing v13” to the preview app."],
- ["6","The preview re-renders. Claude shows it in the chat. Anna continues or stops."]
-].map(x=>step(x[0],x[1],"bl")).join("");
-$("f2").innerHTML=[
- ["7","Anna types: “Create the MR.”"],
- ["8","Claude calls <code>create_mr(\"pricing\")</code>."],
- ["9","ui-spec exports v13 as JSON files and commits them to <code>spec/anna-pricing</code>."],
- ["10","GitLab opens the MR. The diff shows only <code>specs/**</code> files."],
- ["11","CI checks the schema and the paths, and makes before and after screenshots."],
- ["12","The engineer reads the diff and the screenshots, then approves and merges."],
- ["13","CI <code>sync-specs</code> writes v13 to the config DB and sets the stage pointer to v13."],
- ["14","Next.js asks NestJS for the page. NestJS returns the files of v13."],
- ["15","The engineer sets the prod pointer to v13. Rollback: set it to v12, with no deploy."]
-].map(x=>step(x[0],x[1],"pk")).join("");
-
-/* 2 options */
-$("opt").innerHTML=[
- ["DB only","","Fast live preview","No MR. No code review. History only in the DB."],
- ["Git only","","Full review in the MR","Each edit is a commit and a build. The preview is slow."],
- ["DB + Git","PICK","Drafts in the DB give a live preview. The MR gives review. The config DB gives runtime and rollback.","2 DBs and 1 sync job."]
-].map(o=>`<div class="op${o[1]?" pick":""}">${o[1]?`<span class="tg">${o[1]}</span>`:""}<b>${o[0]}</b><span class="y">+ ${o[2]}</span><span class="n">− ${o[3]}</span></div>`).join("");
+$("steps").innerHTML=[
+ ["bl",["1 Anna: “Show the plans in 3 columns.”","2 update_props(\"pricing\", \"plans\", { columns: 3 })","3 Zod check in schema.ts","4 new row v13, parent v12","5 Claude renders the result in an iframe"]],
+ ["pk",["6 Anna: “Create the MR.”","7 create_mr(\"pricing\")","8 commit specs/** to spec/anna-pricing","9 MR · 10 CI · 11 engineer merges","12 config DB: stage = v13","13 NestJS serves v13 · 14 prod = v13"]]
+].map(f=>`<div class="sf c-${f[0]}">${f[1].map(t=>`<span>${t}</span>`).join("")}</div>`).join("");
 
 /* 3 A → B */
 const AB=[
@@ -342,8 +295,7 @@ const AB=[
 <span class="r">- "media": "top",</span>
 <span class="g">+ "media": "left",</span>`],
  ["Remove the FAQ.",`<span class="g">remove_element</span>("pricing", "faq")`,`<span class="c">// new version v14, v13 stays</span>
-<span class="r">- "children": ["plans", "faq"]</span>
-<span class="g">+ "children": ["plans"]</span>
+"children": ["plans", <span class="r">"faq"</span>]
 <span class="c">// MR diff and screenshot show it</span>
 <span class="c">// revert("pricing", 13) restores it</span>`],
  ["Remove the footer.",`<span class="g">remove_element</span>("pricing", "footer")`,`<div class="no">refused: "footer" is locked</div>`]
@@ -361,10 +313,10 @@ $("tree").innerHTML=[
  ["d","src/components/card/","",""],
  ["","  schema.ts","e","allowed values, token map"],
  ["","  Card.tsx","e","logic, events, API"],
- ["","src/pages/[page].tsx","e","loads files, renders"]
+ ["d","src/pages/[page].tsx","e","loads files, renders"]
 ].map(t=>t[0]=="d"?`<div class="tr d">${t[1]}</div>`:`<div class="tr">${t[1].trim()}${t[3]?`<em style="font:11px var(--f-sans);color:var(--dim);font-style:normal">${t[3]}</em>`:""}<span class="${t[2]}">${t[2]=="m"?"MODEL":"ENGINEER"}</span></div>`).join("");
 {
- const s=[`<defs>${mk("m-pp","sl")}</defs>`];
+ const s=[`<defs>${mk("pp1","sl")}</defs>`];
  const box=(x,y,w,h,c,t,sub)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="${CF(c)}" stroke="${C(c)}" stroke-opacity=".55"/><text class="nt" x="${x+12}" y="${y+22}" style="fill:${CI(c)}">${t}</text><text class="ns" x="${x+12}" y="${y+40}">${sub}</text>`;
  s.push(box(20,20,250,54,"ok","pages/pricing.json",'plans: Grid, columns 3'));
  s.push(box(20,100,250,54,"ok","grid/layout.json","Grid defaults"));
@@ -372,43 +324,37 @@ $("tree").innerHTML=[
  s.push(box(330,100,290,54,"rd","grid/schema.ts","parse + map tokens"));
  s.push(box(330,180,290,54,"rd","Grid.tsx","render with classes"));
  s.push(box(330,260,290,54,"tl","HTML","grid grid-cols-3 gap-4"));
- [[270,47,330,118],[270,127,330,127],[270,207,330,136]].forEach(a=>s.push(`<path d="M${a[0]},${a[1]} C${a[0]+30},${a[1]} ${a[2]-30},${a[3]} ${a[2]},${a[3]}" fill="none" stroke="var(--sl)" stroke-width="1.5" marker-end="url(#m-pp)"/>`));
- s.push(`<path d="M475,154 L475,176" stroke="var(--sl)" stroke-width="1.5" marker-end="url(#m-pp)"/><path d="M475,234 L475,256" stroke="var(--sl)" stroke-width="1.5" marker-end="url(#m-pp)"/>`);
+ [[270,47,330,118],[270,127,330,127],[270,207,330,136]].forEach(a=>s.push(`<path d="M${a[0]},${a[1]} C${a[0]+30},${a[1]} ${a[2]-30},${a[3]} ${a[2]},${a[3]}" fill="none" stroke="var(--sl)" stroke-width="1.5" marker-end="url(#pp1)"/>`));
+ s.push(`<path d="M475,154 L475,176" stroke="var(--sl)" stroke-width="1.5" marker-end="url(#pp1)"/><path d="M475,234 L475,256" stroke="var(--sl)" stroke-width="1.5" marker-end="url(#pp1)"/>`);
  s.push(`<text class="ns" x="20" y="275">Order: page props override</text><text class="ns" x="20" y="291">component files. Same enums.</text>`);
  $("pipe").innerHTML=s.join("");
 }
 
 /* 5 tools */
 $("tools").innerHTML=[
- ["get_page(page)","reads pages/&lt;page&gt;.json"],
+ ["get_page(page)","reads pages/<page>.json"],
  ["list_components(category)","reads the catalog tree"],
- ["add_element · update_props · move_element · remove_element","write pages/&lt;page&gt;.json"],
- ["update_layout(component, values)","writes components/&lt;c&gt;/layout.json"],
- ["update_style(component, values)","writes components/&lt;c&gt;/style.json"],
+ ["add_element · update_props · move_element · remove_element","write pages/<page>.json"],
+ ["update_layout(component, values)","writes components/<c>/layout.json"],
+ ["update_style(component, values)","writes components/<c>/style.json"],
  ["history(page) · revert(page, version)","read and move the draft pointer"],
  ["create_mr(page)","exports the draft, commits, opens the MR"],
  ["no code, CSS, class, URL, shell or file tools","",1]
 ].map(t=>`<div class="tl${t[2]?" x":""}"><code>${t[0]}</code>${t[1]?`<span>${t[1]}</span>`:""}</div>`).join("");
 
-/* 6 rules */
-$("rules").innerHTML=[
- ["bl","box","Isolation",[
-  "The sandbox namespace holds ui-spec, the drafts DB and the preview app. A NetworkPolicy blocks stage and prod.",
-  "The GitLab bot can push only to <code>spec/*</code> branches. <code>main</code> is protected.",
-  "A CI path guard fails the MR if a file outside <code>specs/</code> changes.",
-  "CODEOWNERS: <code>/specs/</code> needs <code>@web-engineers</code> approval.",
-  "If an element is not valid, the renderer skips it. The page still renders."]],
- ["am","clock","Versioning",[
-  "Each tool call adds 1 row. No row is changed or deleted.",
-  "A pointer selects the version for each env: <code>draft:anna</code>, <code>stage</code>, <code>prod</code>.",
-  "Rollback sets the pointer back. No deploy.",
-  "Git keeps the reviewed history. The config DB keeps the runtime history."]],
- ["rd","trash","Removal",[
-  "<code>locked: true</code> elements (header, footer, legal) cannot be changed or removed.",
-  "Maximum 3 removals per MR. Above 3, an engineer must make the change.",
-  "<code>revert(page, version)</code> restores any earlier draft.",
-  "The MR diff and the screenshots show each removal."]]
-].map(r=>`<div class="rg c-${r[0]}"><h3>${svgI(r[1],14)}${r[2]}</h3><ol>${r[3].map(x=>`<li>${x}</li>`).join("")}</ol></div>`).join("");
+/* 5 proofs */
+const DOC=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`,OWN=`<span class="own">YOUR CODE</span>`;
+$("pr").innerHTML=["Guarantee","Mechanism","Proof"].map(h=>`<div class="h">${h}</div>`).join("")+[
+ ["Claude uses only your tools","Custom connector on your MCP server. Anthropic's cloud calls it.",DOC("https://claude.com/docs/connectors/custom/remote-mcp","Claude docs")],
+ ["Preview cannot touch the chat","MCP App in a sandboxed iframe",DOC("https://modelcontextprotocol.io/extensions/apps/overview","MCP Apps")],
+ ["No value outside the catalog","Zod schema per component",DOC("https://github.com/vercel-labs/json-render","json-render")],
+ ["Sandbox cannot reach stage, prod","NetworkPolicy, default deny egress",DOC("https://kubernetes.io/docs/concepts/services-networking/network-policies/","Kubernetes")],
+ ["Bot cannot push to <code>main</code>","Protected branch. Bot has Developer role.",DOC("https://docs.gitlab.com/user/project/repository/branches/protected/","GitLab")],
+ ["Engineer approves each spec MR","CODEOWNERS <code>/specs/ @web-engineers</code> + code owner approval",DOC("https://docs.gitlab.com/user/project/codeowners/","GitLab")],
+ ["No file outside <code>specs/</code>","CI job: <code>git diff --name-only | grep -v '^specs/'</code> fails the MR",OWN],
+ ["Nothing lost, rollback in 1 step","Append-only <code>page_versions</code> + pointer per env",OWN],
+ ["Header, footer, legal stay","<code>locked: true</code>. Max 3 removals per MR.",OWN]
+].map(r=>`<div>${r[0]}</div><div>${r[1]}</div><div>${r[2]}</div>`).join("");
 }
 </script>
 
