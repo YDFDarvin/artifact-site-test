@@ -21,3 +21,5 @@
 - **Config DB**: the Postgres database in stage and prod. NestJS reads the published version of each page from it.
 - **Pointer**: a row that selects which page version an environment shows (`draft:<user>`, `stage`, `prod`). Rollback moves the pointer.
 - **sync-specs**: the CI job that writes the merged spec files to the config DB.
+- **Spec**: the JSON tree (`root`, `elements`) that json-render draws. The model edits it only through ui-spec MCP tools.
+- **Preview iframe**: the page that receives a spec by `postMessage` and draws it with `<Renderer>`.

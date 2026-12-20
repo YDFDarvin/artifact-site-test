@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>1 Product, 2 People: Safe Vibecoding v2.0.0</title>
-<meta name="claude:search" content="Architecture and process for a non-engineer and an engineer who change the same product codebase with AI agents. A dark, diagram-first page with a pipeline topology, a repo map of allowed paths, an access matrix, a step-by-step workflow, an incident loop and a setup checklist. Also called a citizen developer guardrail model or vibe coding playbook.">
+<title>1 Product, 2 People: Safe Vibecoding v3.0.0</title>
+<meta name="claude:search" content="How a non-engineer types in a chat and the site UI changes: AI Elements chat, AI SDK useChat, Claude Agent SDK, MCP server with Zod catalog, Postgres drafts, json-render in an iframe preview. Sequence diagram with real libraries and doc links, an A to B example and the code to write.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
 <style>
@@ -37,296 +37,225 @@ svg text{font-family:var(--f-sans)}.zl{font:600 10.5px var(--f-mono);letter-spac
 .lg{display:flex;flex-wrap:wrap;gap:6px 16px;font:11.5px var(--f-mono);color:var(--muted)}.lg span{display:inline-flex;align-items:center;gap:6px}.lg i{width:22px;border-top:2px solid var(--c)}.lg i.d{border-top-style:dashed}
 </style>
 <div class="wrap">
-
 <style>
 .ans{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:stretch}
 .yes{border-radius:12px;background:var(--ok-f);border:1px solid color-mix(in srgb,var(--ok) 50%,transparent);display:grid;place-items:center;padding:10px 22px;font:700 32px var(--f-sans);color:var(--ok-i)}
 .ans p{margin:0;font:500 17px/1.4 var(--f-sans);align-self:center}
-.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.rule{display:flex;gap:9px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;font:600 13px var(--f-sans)}
-@media (max-width:720px){.ans,.rules{grid-template-columns:1fr}}
+.bdg{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:4px;font:700 10px var(--f-mono);border:1px solid var(--line2);background:var(--panel2);color:var(--muted)}
+a.nl:hover rect:first-of-type{stroke-width:2}
+.ab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.code3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cb{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cb h3{display:flex;align-items:center;gap:8px}.cb h3 a{font:500 11px var(--f-mono);margin-left:auto}
+pre{margin:0;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;font:11.5px/1.55 var(--f-mono);color:var(--ink);overflow-x:auto}
+pre .c{color:var(--dim)}pre .g{color:var(--ok-i)}pre .r{color:var(--rd-i)}pre .a{color:var(--am-i)}pre .v{color:var(--vi-i)}
+ol.src{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:3px;font:12px var(--f-sans);color:var(--muted)}
+@media (max-width:900px){.ab,.code3,.ans{grid-template-columns:1fr}}
 </style>
 <header style="display:flex;flex-direction:column;gap:6px">
-  <div class="eyebrow">v2.0.0 · 2026-12-19</div>
-  <h1>1 product, 2 people: a non-engineer and an engineer in one codebase</h1>
+  <div class="eyebrow">v3.0.0 · 2026-12-20</div>
+  <h1>Non-engineer types in chat → site UI changes</h1>
 </header>
 <section class="panel">
   <div class="ans"><div class="yes">YES</div>
-  <p>The non-engineer changes only green paths, only through a PR. GitHub blocks the red paths. The engineer approves every merge and owns production.</p></div>
-  <div class="rules" id="rules"></div>
+  <p>The model gets no code tools. It can only call MCP tools that edit a JSON spec. json-render draws that spec with your components in the preview iframe.</p></div>
 </section>
 
 <section class="panel">
-  <div class="ph"><span class="num">1</span><h2>Architecture</h2><span class="eyebrow">1 repo · 1 pipeline · 2 roles</span></div>
+  <div class="ph"><span class="num">1</span><h2>Sequence: 1 chat message → 1 UI change</h2><span class="eyebrow">click a box: doc section</span></div>
   <div class="lg" id="lg"></div>
-  <div class="scroll cv"><svg id="arch" viewBox="0 0 1220 470" style="min-width:1060px" role="img" aria-label="Pipeline from builder and engineer to production"></svg></div>
-</section>
-
-<style>
-.map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.zone{border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:7px;background:var(--cf);border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
-.zone .zh{display:flex;align-items:center;gap:9px}.zone .zh h3{color:var(--ci)}
-.zone .who{font:11px var(--f-mono);color:var(--muted)}
-.path{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:6px 9px;font:12px var(--f-mono)}
-.path span{margin-left:auto;font:11.5px var(--f-sans);color:var(--muted);text-align:right}
-@media (max-width:860px){.map{grid-template-columns:1fr}}
-</style>
-<section class="panel">
-  <div class="ph"><span class="num">2</span><h2>Repo map: who changes what</h2><span class="eyebrow">Example paths. Use your own.</span></div>
-  <div class="map" id="map"></div>
-</section>
-
-<style>
-.am{display:grid;grid-template-columns:minmax(190px,1.6fr) repeat(3,minmax(96px,1fr));gap:4px;min-width:600px}
-.am .hh{display:flex;flex-direction:column;align-items:center;gap:5px;font:600 12px var(--f-sans);padding-bottom:4px}
-.am .rw{display:flex;align-items:center;font:12.5px var(--f-sans);padding:0 6px}
-.am .cl{border-radius:7px;min-height:36px;display:grid;place-items:center;font:600 11.5px var(--f-mono);text-align:center;padding:2px 6px}
-.y{background:var(--ok-f);color:var(--ok-i)}.n{background:var(--rd-f);color:var(--rd-i)}.p{background:var(--am-f);color:var(--am-i)}
-</style>
-<section class="panel">
-  <div class="ph"><span class="num">3</span><h2>Security: access matrix</h2><span class="eyebrow">The agent never has more rights than its user</span></div>
-  <div class="scroll"><div class="am" id="am"></div></div>
+  <div class="scroll cv"><svg id="seq" viewBox="0 0 1240 700" style="min-width:1100px" role="img" aria-label="Sequence from chat message to preview update"></svg></div>
 </section>
 
 <section class="panel">
-  <div class="ph"><span class="num">4</span><h2>Workflow: 1 change, start to finish</h2><span class="eyebrow">Target: idea → production in 1 to 2 days</span></div>
-  <div class="scroll cv"><svg id="flow" viewBox="0 0 1220 330" style="min-width:1000px" role="img" aria-label="Swimlane workflow"></svg></div>
-</section>
-
-<section class="panel">
-  <div class="ph"><span class="num">5</span><h2>Incident: fix the check, not the person</h2><span class="eyebrow">1 owner · 1 new check</span></div>
-  <div class="scroll cv"><svg id="inc" viewBox="0 0 1220 200" style="min-width:1000px" role="img" aria-label="Incident loop"></svg></div>
-</section>
-
-<style>
-.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-ol.st{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:6px;font:13px var(--f-sans)}
-ol.st b{font-weight:600}ol.st code{font:11.5px var(--f-mono);color:var(--vi-i)}
-pre{margin:0;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;font:11.5px/1.55 var(--f-mono);color:var(--ink);overflow-x:auto}
-pre .c{color:var(--dim)}pre .g{color:var(--ok-i)}pre .r{color:var(--rd-i)}pre .a{color:var(--am-i)}
-@media (max-width:860px){.setup{grid-template-columns:1fr}}
-</style>
-<section class="panel">
-  <div class="ph"><span class="num">6</span><h2>Setup: engineer, day 1</h2><span class="eyebrow">GitHub Team plan or higher</span></div>
-  <div class="setup">
-    <ol class="st" id="st"></ol>
-    <div style="display:flex;flex-direction:column;gap:8px">
-<pre><span class="c"># .github/CODEOWNERS: every merge needs an engineer</span>
-*                     <span class="g">@org/engineers</span>
-/src/ui/components/   <span class="a">@org/engineers @org/design-system</span>
-/src/payments/        <span class="r">@org/engineers @org/security</span></pre>
-<pre><span class="c"># Push ruleset "builder-red-paths"
-# Rule: Restrict file paths · Bypass: @org/engineers</span>
-<span class="r">src/server/**   src/auth/**      src/payments/**
-db/migrations/** infra/**         .github/**
-AGENTS.md        package.json     *.lock</span></pre>
-<pre><span class="c"># AGENTS.md (agent reads it every session)</span>
-Change only: src/content, locales, src/ui/screens,
-  config/flags, analytics/events, tests/e2e.
-Use only components from src/ui/components.
-Add 1 test for each changed behavior.
-If a task needs another path: stop, tell the user.</pre>
-    </div>
+  <div class="ph"><span class="num">2</span><h2>A → B: “Make pricing 3 columns”</h2><span class="eyebrow">steps 5, 9, 13</span></div>
+  <div class="ab">
+    <div class="cb"><h3>5 · Model output (tool_use)</h3>
+<pre>{
+  <span class="v">"name"</span>: "update_props",
+  <span class="v">"input"</span>: {
+    "page": "pricing",
+    "id": "grid",
+    "props": { "columns": <span class="g">3</span> }
+  }
+}</pre></div>
+    <div class="cb"><h3>9 · page_versions.spec (json-render)</h3>
+<pre>{ "root": "grid",
+  "elements": {
+    "grid": { "type": "Grid",
+      "props": { "columns": <span class="r">2</span> → <span class="g">3</span> },
+      "children": ["basic","pro","team"] },
+    "basic": { "type": "PlanCard", ... }
+} }</pre></div>
+    <div class="cb"><h3>13 · Preview iframe</h3><div class="cv" style="padding:10px"><svg id="mock" viewBox="0 0 300 150" role="img" aria-label="2 columns before, 3 columns after"></svg></div></div>
   </div>
 </section>
 
-<style>
-.proof{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px}
-.pf{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:3px}
-.pf b{font:600 20px var(--f-mono);color:var(--ok-i)}.pf b.w{color:var(--rd-i)}
-.pf span{font:12.5px var(--f-sans)}.pf small{font:10.5px var(--f-mono);color:var(--dim)}
-ol.src{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:3px;font:12px var(--f-sans);color:var(--muted)}
-</style>
 <section class="panel">
-  <div class="ph"><span class="num">7</span><h2>Evidence</h2></div>
-  <div class="proof" id="proof"></div>
-  <ol class="src" id="src"></ol>
+  <div class="ph"><span class="num">3</span><h2>Code you write</h2><span class="eyebrow">3 files · everything else is a library</span></div>
+  <div class="code3">
+    <div class="cb"><h3>app/api/chat/route.ts <a href="https://ai-sdk.dev/providers/community-providers/claude-code" target="_blank" rel="noopener">provider ↗</a></h3>
+<pre><span class="c">// steps 2-5, 11</span>
+import { streamText, convertToModelMessages } from "ai";
+import { createClaudeCode } from "ai-sdk-provider-claude-code";
+
+const cc = createClaudeCode({
+  mcpServers: { "ui-spec": { type: "http",
+    url: "http://ui-spec.vibe.svc:3001/mcp" } },
+  allowedTools: [<span class="g">"mcp__ui-spec__*"</span>],
+  disallowedTools: [<span class="r">"Bash","Edit","Write",
+    "Read","WebFetch","WebSearch"</span>],
+});
+
+export async function POST(req: Request) {
+  const { messages } = await req.json();
+  return streamText({ model: cc(<span class="a">"sonnet"</span>),
+    messages: convertToModelMessages(messages),
+  }).toUIMessageStreamResponse();
+}</pre></div>
+    <div class="cb"><h3>ui-spec/server.ts <a href="https://modelcontextprotocol.io/docs/develop/build-server" target="_blank" rel="noopener">MCP SDK ↗</a></h3>
+<pre><span class="c">// steps 6-10</span>
+import { McpServer } from
+  "@modelcontextprotocol/sdk/server/mcp.js";
+import { z } from "zod";
+import { catalog } from "@/ui/catalog"; <span class="c">// Zod</span>
+
+const s = new McpServer({ name: "ui-spec", version: "1" });
+s.registerTool("update_props", {
+  inputSchema: { page: z.string(), id: z.string(),
+                 props: z.record(z.unknown()) } },
+  async ({ page, id, props }) => {
+    const spec = await drafts.latest(page);
+    const el = spec.elements[id];
+    <span class="g">catalog.components[el.type].props
+      .parse({ ...el.props, ...props });</span> <span class="c">// throws</span>
+    el.props = { ...el.props, ...props };
+    const v = await drafts.insert(page, spec);
+    return { content: [{ type: "text",
+      text: JSON.stringify({ version: v, spec }) }] };
+  });</pre></div>
+    <div class="cb"><h3>app/preview/[page]/page.tsx <a href="https://github.com/vercel-labs/json-render" target="_blank" rel="noopener">json-render ↗</a></h3>
+<pre><span class="c">// steps 12-13</span>
+"use client";
+import { useEffect, useState } from "react";
+import { Renderer } from "@json-render/react";
+import { registry } from "@/ui/registry";
+
+export default function Preview() {
+  const [spec, setSpec] = useState(null);
+  useEffect(() => {
+    const on = (e: MessageEvent) =>
+      <span class="g">e.origin === CHAT_ORIGIN</span> && setSpec(e.data.spec);
+    addEventListener("message", on);
+    return () => removeEventListener("message", on);
+  }, []);
+  return spec &amp;&amp; &lt;Renderer spec={spec}
+                            registry={registry} /&gt;;
+}
+
+<span class="c">// ui/catalog.ts: engineer owns it</span>
+Grid: { props: z.object({
+  columns: <span class="a">z.union([z.literal(2),
+    z.literal(3), z.literal(4)])</span> }) }</pre></div>
+  </div>
 </section>
 
-<div class="note">Paths, times and limits are recommended defaults. Numbers with [n] come from the sources.</div>
+<section class="panel">
+  <div class="ph"><span class="num">4</span><h2>Sources</h2></div>
+  <ol class="src" id="src"></ol>
+</section>
+<div class="note">After “Send to engineer”, the spec goes to a GitLab MR: <a href="https://claude.ai/artifact/RuBsRPpysogyoc8ugnb7em" target="_blank" rel="noopener">Spec-only UI Agent</a>.</div>
 </div>
 
 <script>
 {
 const $=id=>document.getElementById(id);
-const I={
- user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
- users:'<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/><path d="M16 3.1a4 4 0 0 1 0 7.8M22 21v-1a6 6 0 0 0-4-5.7"/>',
- palette:'<circle cx="12" cy="12" r="10"/><circle cx="8" cy="10" r="1.5"/><circle cx="12" cy="7" r="1.5"/><circle cx="16" cy="10" r="1.5"/>',
- headset:'<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2" y="14" width="5" height="7" rx="2"/><rect x="17" y="14" width="5" height="7" rx="2"/>',
- mega:'<path d="M3 11v3l14 5V6z"/><path d="M7 15v4a2 2 0 0 0 4 0v-2.5"/>',
- code:'<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
- layers:'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
- lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
- net:'<rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4M5 16v-2a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2"/>',
- book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
- tag:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/>',
- plug:'<path d="M12 22v-5M9 8V2M15 8V2M18 8H6v4a6 6 0 0 0 12 0z"/>',
- shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
- sc:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
- tpl:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',
- flask:'<path d="M9 2h6M10 2v7L4 20a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2L14 9V2"/>',
- tool:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
- route:'<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
- core:'<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>',
- pr:'<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M6 9v12"/>',
- bot:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><path d="M9 13v2M15 13v2"/>',
- eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
- mon:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
- check:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
- ucheck:'<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/><path d="m16 11 2 2 4-4"/>',
- flag:'<path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/>',
- bird:'<path d="M2 12h4l3-8 4 16 3-8h6"/>',
- undo:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
- server:'<rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><path d="M6 7h.01M6 17h.01"/>',
- pulse:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
- alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
- doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/>',
- target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
- ruler:'<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0z"/><path d="m7.5 10.5 2-2M10.5 13.5l2-2M13.5 16.5l2-2"/>',
- bomb:'<circle cx="11" cy="14" r="7"/><path d="m15.5 9.5 3-3M18 4l1.5-1.5M20 7h2"/>',
- copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V4a1 1 0 0 1 1-1h11"/>',
- clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
- db:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
- key:'<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
- rocket:'<path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="m12 15-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22 22 0 0 1-4 2z"/>',
- trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
- x:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>',
- box:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
- pencil:'<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',
- gauge:'<path d="m12 14 4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>',
- globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',
- git:'<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/>'
-};
-const svgI=(k,s)=>`<svg viewBox="0 0 24 24" width="${s||16}" height="${s||16}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
-const ic=(k,c)=>`<span class="ic c-${c}">${svgI(k)}</span>`;
 const C=k=>`var(--${k})`,CI=k=>`var(--${k}-i)`,CF=k=>`var(--${k}-f)`;
-const node=(x,y,w,i,c,t,sub)=>`<rect x="${x}" y="${y}" width="${w}" height="50" rx="9" fill="var(--panel)" stroke="var(--line2)"/><rect x="${x+8}" y="${y+10}" width="30" height="30" rx="8" fill="${CF(c)}" stroke="${C(c)}" stroke-opacity=".5"/><g transform="translate(${x+15},${y+17})" color="${CI(c)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[i]}</svg></g><text class="nt" x="${x+46}" y="${y+22}">${t}</text><text class="ns" x="${x+46}" y="${y+38}">${sub}</text>`;
 const mk=(id,c)=>`<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${C(c)}"/></marker>`;
-const lab=(x,y,t,c)=>{const w=t.length*6.2+10;return `<rect x="${x-w/2}" y="${y-10}" width="${w}" height="14" rx="4" fill="var(--cv)"/><text class="el" x="${x}" y="${y}" text-anchor="middle" fill="${CI(c)}">${t}</text>`;};
+const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+$("lg").innerHTML=[["bl","builder input"],["vi","agent call"],["ok","validate, store",],["pk","render"],["rd","rejected",1]]
+ .map(e=>`<span><i class="${e[2]?"d":""}" style="--c:${C(e[0])}"></i>${e[1]}</span>`).join("")+
+ `<span><b class="bdg">↗</b>doc section</span><span><b class="bdg c-pk">▶</b>video demo</span>`;
 
-$("rules").innerHTML=[["route","ok","Green paths only"],["lock","rd","Red paths: push blocked"],["ucheck","tl","Engineer approves, engineer owns prod"]]
- .map(r=>`<div class="rule">${ic(r[0],r[1])}${r[2]}</div>`).join("");
+/* participants: name, package/feature, doc, color, video */
+const PT=[
+ ["Builder · chat pane","AI Elements PromptInput + useChat","https://elements.ai-sdk.dev/components/prompt-input","bl"],
+ ["Preview iframe","@json-render/react Renderer","https://github.com/vercel-labs/json-render","pk","https://www.youtube.com/watch?v=0_LVoyo-Sa0"],
+ ["Chat API (Next.js)","ai · streamText","https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-tool-usage","vi"],
+ ["Claude Agent SDK","ai-sdk-provider-claude-code","https://code.claude.com/docs/en/agent-sdk/mcp","vi"],
+ ["MCP server ui-spec","@modelcontextprotocol/sdk","https://modelcontextprotocol.io/docs/develop/build-server","ok"],
+ ["Postgres drafts","table page_versions","https://www.postgresql.org/docs/current/datatype-json.html","ok"],
+ ["Anthropic API","claude-sonnet-5-5 (alias sonnet)","https://code.claude.com/docs/en/model-config","sl"]];
+const PX=i=>95+i*175,TOP=20,HH=64,Y0=128,ST=42;
+/* messages: from,to,label,color,dashed,doc */
+const M=[
+ [0,0,"types: “Make pricing 3 columns”","bl"],
+ [0,2,"sendMessage() → POST /api/chat","bl",0,"https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-tool-usage"],
+ [2,3,"streamText({ model: cc(\"sonnet\") })","vi",0,"https://ai-sdk.dev/providers/community-providers/claude-code"],
+ [3,6,"messages + tools mcp__ui-spec__* only","vi",0,"https://code.claude.com/docs/en/agent-sdk/mcp"],
+ [6,3,"tool_use update_props {id:\"grid\",columns:3}","vi",1,"https://code.claude.com/docs/en/agent-sdk/mcp"],
+ [3,4,"tools/call update_props (Streamable HTTP)","vi",0,"https://modelcontextprotocol.io/docs/develop/build-server"],
+ [4,4,"catalog.Grid.props.parse() · 2|3|4","ok",0,"https://github.com/vercel-labs/json-render"],
+ [4,3,"if invalid: isError “columns: 2|3|4” → model replies","rd",1],
+ [4,5,"INSERT page_versions (pricing, v13, spec)","ok"],
+ [4,3,"{ version: 13, spec }","ok",1],
+ [3,0,"UI stream: tool-update_props · output-available","ok",1,"https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-tool-usage"],
+ [0,1,"iframe.contentWindow.postMessage({ spec })","pk",0,"https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage"],
+ [1,1,"<Renderer spec registry> → 3 PlanCards","pk",0,"https://github.com/vercel-labs/json-render"]];
+const H=Y0+M.length*ST+30;
+const s=[`<defs>${["bl","vi","ok","rd","pk","sl"].map(c=>mk("s"+c,c)).join("")}</defs>`];
+/* boundary zones */
+[[0,1,"bl","BROWSER"],[2,5,"vi","EKS · namespace vibe"],[6,6,"sl","ANTHROPIC CLOUD"]].forEach(z=>{const x1=PX(z[0])-86,x2=PX(z[1])+86;
+ s.push(`<rect x="${x1}" y="6" width="${x2-x1}" height="${H-12}" rx="12" fill="${CF(z[2])}" stroke="${C(z[2])}" stroke-opacity=".35" stroke-dasharray="4 4"/><text class="zl" x="${x1+10}" y="${H-14}" fill="${CI(z[2])}">${z[3]}</text>`);});
+/* lifelines + headers */
+PT.forEach((p,i)=>{const x=PX(i);
+ s.push(`<line x1="${x}" y1="${TOP+HH}" x2="${x}" y2="${H-26}" stroke="var(--line2)" stroke-dasharray="3 4"/>`);
+ s.push(`<a href="${p[2]}" target="_blank" rel="noopener" class="nl"><title>${p[0]}: ${p[2]}</title><rect x="${x-80}" y="${TOP}" width="160" height="${HH}" rx="10" fill="var(--panel)" stroke="${C(p[3])}" stroke-opacity=".7"/><text class="nt" x="${x}" y="${TOP+24}" text-anchor="middle" style="font-size:12.5px">${p[0]}</text><text class="ns" x="${x}" y="${TOP+42}" text-anchor="middle" style="font-size:9.8px;fill:${CI(p[3])}" ${p[1].length>26?'textLength="146" lengthAdjust="spacingAndGlyphs"':''}>${esc(p[1])}</text><text x="${x+72}" y="${TOP+HH-8}" text-anchor="end" style="font:600 9px var(--f-mono);fill:var(--dim)">↗</text></a>`);
+ if(p[4])s.push(`<a href="${p[4]}" target="_blank" rel="noopener"><title>Video demo</title><rect x="${x-76}" y="${TOP+4}" width="16" height="16" rx="4" fill="${CF("pk")}" stroke="${C("pk")}"/><text x="${x-68}" y="${TOP+16}" text-anchor="middle" style="font:700 9px var(--f-mono);fill:${CI("pk")}">▶</text></a>`);
+});
+/* messages */
+M.forEach((m,k)=>{const y=Y0+k*ST,[f,t,lab,c,d,doc]=m,x1=PX(f),x2=PX(t),n=k+1;
+ const badge=(x)=>`<circle cx="${x}" cy="${y}" r="9" fill="${C(c)}"/><text x="${x}" y="${y+3.5}" text-anchor="middle" style="font:700 10px var(--f-mono);fill:var(--bg)">${n}</text>`;
+ let txt=esc(lab),lx,anchor;
+ if(f===t){ /* self note */
+  const w=Math.min(300,lab.length*6.3+20),nx=f===0?x1+14:x1+14;
+  s.push(`<rect x="${nx}" y="${y-12}" width="${w}" height="22" rx="6" fill="var(--panel)" stroke="${C(c)}" stroke-opacity=".7"/>`);
+  lx=nx+10;anchor="start";s.push(badge(x1));
+  s.push(`<text class="el" x="${lx}" y="${y+3}" style="font-size:10.5px;fill:${CI(c)}">${txt}</text>`);
+ } else {
+  const dir=x2>x1?1:-1;
+  s.push(`<path d="M${x1+dir*10},${y} L${x2-dir*2},${y}" stroke="${C(c)}" stroke-width="1.7" ${d?'stroke-dasharray="5 4"':""} marker-end="url(#s${c})"/>`);
+  s.push(badge(x1));
+  const w=lab.length*6.1+12;let mid=(x1+x2)/2;
+  if(w>Math.abs(x2-x1)-24)mid=Math.min(x1,x2)+14+w/2;
+  m.mid=mid;
+  s.push(`<rect x="${mid-w/2}" y="${y-19}" width="${w}" height="14" rx="4" fill="var(--cv)"/><text class="el" x="${mid}" y="${y-8}" text-anchor="middle" style="font-size:10.5px;fill:${CI(c)}">${txt}</text>`);
+ }
+ if(doc){const bx=f===t?x1+14+Math.min(300,lab.length*6.3+20)+4:m.mid+lab.length*3.05+10;
+  s.push(`<a href="${doc}" target="_blank" rel="noopener"><title>${doc}</title><text x="${bx}" y="${f===t?y+3:y-8}" style="font:600 10px var(--f-mono);fill:var(--bl-i)">↗</text></a>`);}
+});
+$("seq").setAttribute("viewBox",`0 0 1240 ${H}`);
+$("seq").innerHTML=s.join("");
 
-/* 1 Architecture */
-const EK=[["bl","prompt"],["vi","git push, PR"],["ok","check pass"],["rd","blocked, agent fixes",1],["tl","approve, merge"],["pk","release"],["am","new rule",1]];
-$("lg").innerHTML=EK.map(e=>`<span><i class="${e[2]?"d":""}" style="--c:${C(e[0])}"></i>${e[1]}</span>`).join("");
-{
- const NW=172,Z=[[10,"bl","PEOPLE"],[212,"vi","SANDBOX"],[414,"vi","GITHUB"],[616,"ok","CI CHECKS"],[818,"tl","REVIEW"],[1020,"pk","RELEASE, RUN"]];
- const X=i=>Z[i][0]+12,N={
-  b:[0,70,"user","bl","Builder","non-engineer"],e:[0,330,"code","sl","Engineer","code owner"],
-  sb:[1,70,"box","vi","Cloud dev env","no prod secrets"],ag:[1,150,"bot","vi","AI agent","reads AGENTS.md"],hk:[1,230,"shield","vi","Pre-push hooks","lint, secret scan"],
-  pr:[2,70,"lock","rd","Push ruleset","red paths blocked"],pq:[2,150,"pr","vi","Pull request","template filled"],co:[2,230,"ucheck","vi","CODEOWNERS","engineer required"],
-  t:[3,70,"check","ok","Tests","unit, e2e"],l:[3,135,"palette","ok","Lint","design tokens"],ar:[3,200,"ruler","ok","Arch rules","imports, deps"],sc:[3,265,"shield","ok","Security scan","SAST, secrets"],pv:[3,330,"mon","ok","Preview URL","1 per PR"],
-  bc:[4,70,"eye","bl","Builder checks","on preview"],ea:[4,150,"code","tl","Engineer review","≤ 1 business day"],mg:[4,230,"git","tl","Merge","engineer only"],
-  ff:[5,70,"flag","pk","Feature flag","default off"],cn:[5,150,"bird","pk","Canary","5% traffic"],pd:[5,230,"server","pk","Production","engineer on-call"],ob:[5,330,"pulse","pk","Alerts","flag off = rollback"]};
- const P=(k,s)=>{const n=N[k],x=X(n[0]),y=n[1];return s=="r"?[x+NW,y+25]:s=="l"?[x,y+25]:s=="t"?[x+NW/2,y]:[x+NW/2,y+50]};
- const s=[`<defs>${["bl","vi","ok","rd","tl","pk","am","sl"].map(c=>mk("a"+c,c)).join("")}</defs>`];
- Z.forEach(z=>s.push(`<rect x="${z[0]}" y="40" width="196" height="360" rx="12" fill="${CF(z[1])}" stroke="${C(z[1])}" stroke-opacity=".45"/><text class="zl" x="${z[0]+14}" y="60" fill="${CI(z[1])}">${z[2]}</text>`));
- const L=[];
- const E=(a,sa,b,sb,c,t,d)=>{const p=P(a,sa),q=P(b,sb);let path;
-  if(sa=="r"&&sb=="l"){const dx=Math.max(28,(q[0]-p[0])/2);path=`M${p[0]},${p[1]} C${p[0]+dx},${p[1]} ${q[0]-dx},${q[1]} ${q[0]},${q[1]}`}
-  else path=`M${p[0]},${p[1]} L${q[0]},${q[1]}`;
-  s.push(`<path d="${path}" fill="none" stroke="${C(c)}" stroke-width="1.6" ${d?'stroke-dasharray="5 4"':""} marker-end="url(#a${c})"/>`);
-  if(t)L.push([(p[0]+q[0])/2,(p[1]+q[1])/2-6,t,c]);};
- E("b","r","sb","l","bl");E("e","r","sb","l","bl");
- E("sb","b","ag","t","vi");E("ag","b","hk","t","vi");E("hk","r","pr","l","vi");
- E("pr","b","pq","t","vi");E("pq","b","co","t","vi");E("pq","r","t","l","vi");
- ["t","l","ar","sc","pv"].forEach((k,i,a)=>{if(i<4)E(k,"b",a[i+1],"t","ok")});
- E("pv","r","bc","l","ok","preview");E("bc","b","ea","t","tl");E("ea","b","mg","t","tl");
- E("mg","r","ff","l","pk","deploy");E("ff","b","cn","t","pk");E("cn","b","pd","t","pk");E("pd","b","ob","t","pk");
- /* blocked: push rule -> agent */
- {const p=P("pr","l"),q=P("ag","r");s.push(`<path d="M${p[0]},${p[1]+8} C${p[0]-30},${p[1]+20} ${q[0]+30},${q[1]-10} ${q[0]},${q[1]-6}" fill="none" stroke="var(--rd)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ard)"/>`);L.push([q[0]+20,q[1]-30,"red path","rd"]);}
- /* CI fail -> agent */
- {const p=P("ar","l"),q=P("ag","r");s.push(`<path d="M${p[0]},${p[1]} C${p[0]-120},${p[1]} ${q[0]+90},${q[1]+18} ${q[0]},${q[1]+8}" fill="none" stroke="var(--rd)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ard)"/>`);L.push([520,212,"check fails","rd"]);}
- /* engineer -> review, along bottom */
- {const p=P("e","b");s.push(`<path d="M${p[0]},${p[1]} L${p[0]},420 L${X(4)+NW/2-40},420 L${X(4)+NW/2-40},200" fill="none" stroke="var(--tl)" stroke-width="1.6" marker-end="url(#atl)"/>`);L.push([500,420,"engineer reviews every PR","tl"]);}
- /* alerts -> engineer (on-call) and new rule loop to CI */
- {const p=P("ob","b");s.push(`<path d="M${p[0]},${p[1]} L${p[0]},448 L${X(3)+NW/2},448 L${X(3)+NW/2},402" fill="none" stroke="var(--am)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#aam)"/>`);L.push([900,448,"incident → 1 new check","am"]);}
- Object.values(N).forEach(n=>s.push(node(X(n[0]),n[1],NW,n[2],n[3],n[4],n[5])));
- L.forEach(l=>s.push(lab(...l)));
- $("arch").innerHTML=s.join("");
-}
+/* A->B mock */
+{const card=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="var(--panel)" stroke="${C(c)}" stroke-opacity=".7"/><rect x="${x+6}" y="${y+8}" width="${w*.5}" height="5" rx="2" fill="${C(c)}" opacity=".7"/><rect x="${x+6}" y="${y+20}" width="${w-12}" height="3" rx="1.5" fill="var(--line2)"/><rect x="${x+6}" y="${y+28}" width="${w-20}" height="3" rx="1.5" fill="var(--line2)"/><rect x="${x+6}" y="${y+h-16}" width="${w-12}" height="9" rx="3" fill="${CF(c)}"/>`;
+ const s=[`<text class="el" x="6" y="12" fill="var(--rd-i)">columns: 2</text><text class="el" x="160" y="12" fill="var(--ok-i)">columns: 3</text>`];
+ s.push(card(6,20,62,60,"sl"),card(74,20,62,60,"sl"),card(6,86,62,60,"sl"));
+ s.push(card(160,20,42,60,"ok"),card(206,20,42,60,"ok"),card(252,20,42,60,"ok"));
+ s.push(`<path d="M142,60 L154,60" stroke="var(--ok)" stroke-width="2"/><path d="M150,55 L156,60 L150,65" fill="none" stroke="var(--ok)" stroke-width="2"/>`);
+ $("mock").innerHTML=s.join("");}
 
-/* 2 Repo map */
-$("map").innerHTML=[
- ["ok","route","Green: builder PR","Builder + agent change. Engineer approves.",[["src/content/**","copy"],["locales/**","translations"],["src/ui/screens/**","layout"],["config/flags/**","flag config"],["analytics/events/**","tracking"],["tests/e2e/**","new tests"]]],
- ["am","users","Amber: pair","Builder changes with an engineer next to them. 2 approvals.",[["src/ui/components/**","design system"],["src/app/routes/**","new page"],["src/api-client/**","API calls"]]],
- ["rd","lock","Red: engineer only","GitHub rejects a builder push.",[["src/server/**","business logic"],["src/auth/**, src/payments/**","money, access"],["db/migrations/**","schema"],["infra/**, .github/**","CI, deploy"],["AGENTS.md, package.json","rules, deps"]]]
-].map(z=>`<div class="zone c-${z[0]}"><div class="zh">${ic(z[1],z[0])}<h3>${z[2]}</h3></div><div class="who">${z[3]}</div>${z[4].map(p=>`<div class="path">${p[0]}<span>${p[1]}</span></div>`).join("")}</div>`).join("");
-
-/* 3 Access matrix */
-const AC=[["user","bl","Builder"],["bot","vi","AI agent"],["code","sl","Engineer"]];
-const AR=[
- ["Push to main",["n","n","n"],["no","no","no: PR only"]],
- ["Push a branch with red paths",["n","n","y"],["no","no","yes"]],
- ["Approve or merge a PR",["n","n","y"],["no","no","yes"]],
- ["Production secrets",["n","n","n"],["no","no","no: CI only"]],
- ["Production data",["n","n","p"],["no","no","read, logged"]],
- ["Add a dependency",["n","n","y"],["no","no","yes"]],
- ["Toggle a flag in staging",["y","n","y"],["yes","no","yes"]],
- ["Toggle a flag in production",["n","n","y"],["no","no","yes"]],
- ["Network from sandbox",["p","p","y"],["allowlist","allowlist","yes"]]
-];
-$("am").innerHTML=`<div></div>`+AC.map(a=>`<div class="hh">${ic(a[0],a[1])}${a[2]}</div>`).join("")+AR.map(r=>`<div class="rw">${r[0]}</div>`+r[1].map((v,i)=>`<div class="cl ${v}">${r[2][i]}</div>`).join("")).join("");
-
-/* 4 Workflow swimlane */
-{
- const lanes=[["bl","BUILDER"],["vi","AGENT + CI"],["tl","ENGINEER"]],s=[`<defs>${mk("fw","sl")}${mk("fr","rd")}</defs>`];
- lanes.forEach((l,i)=>s.push(`<rect x="10" y="${20+i*100}" width="1200" height="92" rx="10" fill="${CF(l[0])}" stroke="${C(l[0])}" stroke-opacity=".4"/><text class="zl" x="22" y="${40+i*100}" fill="${CI(l[0])}">${l[1]}</text>`));
- const st=[[0,"bl","1 Pick ticket","label builder-ok"],[0,"bl","2 Prompt agent","in cloud dev env"],[1,"vi","3 Agent codes","change + 1 test"],[1,"vi","4 Open PR","what, why, image"],[1,"vi","5 Checks run","fail: agent fixes"],[0,"bl","6 Check preview","accept or retry"],[2,"tl","7 Review","≤ 1 business day"],[2,"tl","8 Merge + flag","canary 5%"],[2,"tl","9 Own runtime","on-call, rollback"]];
- const W=122,G=10,xs=i=>22+i*(W+G);
- st.forEach((p,i)=>{const x=xs(i),y=46+p[0]*100;
-  if(i<st.length-1){const q=st[i+1],x2=xs(i+1),y2=46+q[0]*100;
-   s.push(q[0]==p[0]?`<path d="M${x+W},${y+27} L${x2},${y2+27}" stroke="var(--sl)" stroke-width="1.6" marker-end="url(#fw)"/>`
-   :`<path d="M${x+W},${y+27} C${x+W+10},${y+27} ${x2-10},${y2+27} ${x2},${y2+27}" fill="none" stroke="var(--sl)" stroke-width="1.6" marker-end="url(#fw)"/>`);}
-  s.push(`<rect x="${x}" y="${y}" width="${W}" height="54" rx="9" fill="var(--panel)" stroke="${C(p[1])}" stroke-opacity=".6"/><text class="nt" x="${x+10}" y="${y+23}" style="font-size:12px">${p[2]}</text><text class="ns" x="${x+10}" y="${y+40}">${p[3]}</text>`);});
- /* gate stop: missing builder-ok */
- s.push(`<text class="ns" x="34" y="262">Ticket needs a red path?</text><text class="ns" x="34" y="280">The engineer takes it. The builder does not start.</text>`);
- $("flow").innerHTML=s.join("");
-}
-
-/* 5 Incident */
-{
- const st=[["alert","rd","Alert","engineer paged"],["flag","pk","Flag off","≤ 5 min"],["code","tl","Fix PR","engineer owns it"],["doc","tl","Postmortem","which check missed it?"],["shield","am","New check","test, lint, rule"],["check","ok","Prove it","check fails old PR"]];
- const s=[`<defs>${mk("ia","am")}</defs>`],W=172,xs=i=>14+i*202;
- st.forEach((p,i)=>{if(i<5)s.push(`<path d="M${xs(i)+W},55 L${xs(i+1)},55" stroke="var(--am)" stroke-width="1.8" marker-end="url(#ia)"/>`);s.push(node(xs(i),30,W,p[0],p[1],p[2],p[3]).replace(/class="ns" x="([\d.]+)" y="([\d.]+)">([^<]{24,})</,(m,a,b,t)=>`class="ns" x="${a}" y="${b}" style="font-size:9.5px">${t}<`));});
- s.push(`<path d="M${xs(5)+W/2},80 L${xs(5)+W/2},120 L${xs(0)+W/2},120 L${xs(0)+W/2},84" fill="none" stroke="var(--am)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ia)"/>`);
- s.push(lab(612,120,"same failure cannot reach production again","am"));
- [["Builder","gives context, is never blamed","bl"],["Engineer","owns fix and new check","tl"],["Question","“which check?” not “who prompted?”","am"]]
-  .forEach((r,i)=>s.push(`<rect x="${14+i*404}" y="146" width="390" height="40" rx="9" fill="${CF(r[2])}" stroke="${C(r[2])}" stroke-opacity=".45"/><text class="nt" x="${28+i*404}" y="171" style="fill:${CI(r[2])}">${r[0]}</text><text class="ns" x="${112+i*404}" y="171">${r[1]}</text>`));
- $("inc").innerHTML=s.join("");
-}
-
-/* 6 Setup */
-$("st").innerHTML=[
- "<b>Ruleset on main:</b> require PR, 1 approval, code owner review, all checks green. Block force push.",
- "<b>CODEOWNERS:</b> <code>* @org/engineers</code>. Add a 2nd team for amber paths.",
- "<b>Push ruleset:</b> Restrict file paths for red paths. Bypass list: <code>@org/engineers</code>.",
- "<b>Teams:</b> builders get Write. Engineers get Maintain.",
- "<b>Dev env:</b> 1 cloud container per task. No production secrets. Seeded fake data. Network: package registry and GitHub only.",
- "<b>AGENTS.md:</b> green paths, components, test rule, stop rule.",
- "<b>CI checks:</b> tests, lint with design tokens, import rules, secret scan, SAST, preview deploy.",
- "<b>Deploy:</b> production secrets only in a GitHub environment with engineer approval.",
- "<b>Flags:</b> every builder change ships behind a flag, default off.",
- "<b>Grooming:</b> each week, the engineer labels green-path tickets <code>builder-ok</code>."
-].map(x=>`<li>${x}</li>`).join("");
-
-/* 7 Evidence */
-$("proof").innerHTML=[
- ["1.7×","more issues per AI PR than per human PR [1]","Why checks and review stay",1],
- ["0 rights","GitHub push rules block listed paths. Teams can bypass [2]","Enforces red paths"],
- ["40 PRs","11 non-engineers, 60 days, engineer reviews each [3]","Same-product pattern"],
- ["−35%","downtime from bad changes, 2× deploys [4]","Checks + rollback work"],
- ["1 DB","preview, test and prod shared. Agent deleted it [5]","Why no prod secrets",1]
-].map(p=>`<div class="pf"><b class="${p[3]?"w":""}">${p[0]}</b><span>${p[1]}</span><small>${p[2]}</small></div>`).join("");
 $("src").innerHTML=[
- ["CodeRabbit: AI vs human code report","https://www.coderabbit.ai/blog/state-of-ai-vs-human-code-generation-report"],
- ["GitHub: push rules, restrict file paths","https://github.blog/changelog/2024-09-10-push-rules-are-now-generally-available-and-updates-to-custom-properties/"],
- ["epilot: 40 PRs from non-engineers in 60 days","https://dev.to/epilot/our-entire-company-ships-code-now-40-prs-from-non-engineers-in-60-days-jo5"],
- ["Intercom: AI is approving our pull requests","https://intercom.com/blog/ai-is-approving-our-pull-requests-heres-how-we-made-it-safe"],
- ["heise: Replit deletes production database","https://heise.de/-10499597"],
- ["GitHub: about code owners","https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners"]
+ ["AI Elements: PromptInput, WebPreview (shadcn registry)","https://elements.ai-sdk.dev/components/web-preview"],
+ ["AI SDK: useChat tool parts, state output-available","https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-tool-usage"],
+ ["ai-sdk-provider-claude-code: AI SDK → Claude Agent SDK, Pro/Max subscription","https://ai-sdk.dev/providers/community-providers/claude-code"],
+ ["Claude Agent SDK: mcpServers, allowedTools mcp__server__*","https://code.claude.com/docs/en/agent-sdk/mcp"],
+ ["Claude Code: model aliases (sonnet = Sonnet 5.5 on Anthropic API)","https://code.claude.com/docs/en/model-config"],
+ ["MCP: build a server, registerTool","https://modelcontextprotocol.io/docs/develop/build-server"],
+ ["json-render: defineCatalog (Zod), Renderer, registry","https://github.com/vercel-labs/json-render"],
+ ["json-render playground","https://json-render.dev/playground"],
+ ["Video: JSON Render, AI generates UI from a catalog","https://www.youtube.com/watch?v=0_LVoyo-Sa0"],
+ ["MDN: Window.postMessage, check event.origin","https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage"]
 ].map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a></li>`).join("");
 }
 </script>
