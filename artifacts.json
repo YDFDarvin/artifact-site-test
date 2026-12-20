@@ -28,6 +28,16 @@
       "url": "https://claude.ai/artifact/W9ooxgaSzE5sJ1Au6sQmjG",
       "src": "src/safe-vibecoding.html",
       "page": "docs/safe-vibecoding.html"
+    },
+    {
+      "name": "Spec-only UI Agent",
+      "ids": [
+        "RuBsRPpysogyoc8ugnb7em",
+        "c9a4b3cc-5131-421b-86e5-1d9c6ce61d66"
+      ],
+      "url": "https://claude.ai/artifact/RuBsRPpysogyoc8ugnb7em",
+      "src": "src/spec-ui-agent.html",
+      "page": "docs/spec-ui-agent.html"
     }
   ]
 }

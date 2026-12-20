@@ -13,3 +13,7 @@
 - **Push ruleset**: a GitHub rule that rejects a push that changes listed file paths. Listed teams can bypass it.
 - **Code owner**: the engineer team that must approve a merge for a path, as set in CODEOWNERS.
 - **builder-ok**: a ticket label. The engineer sets it on tickets that change only green paths.
+- **Page spec**: a JSON file that describes a page as a tree of catalog components (`root` plus `elements`). The product renders it with json-render.
+- **Catalog**: the fixed list of components, with a Zod schema for each, that the agent can use.
+- **FormStub**: a catalog component for a new form. It is always disabled and has a TBD ticket.
+- **ui-spec**: the MCP server that gives the agent its only tools. It validates each change against the catalog.
