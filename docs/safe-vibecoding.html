@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>1 Product, 2 People: Safe Vibecoding v3.0.0</title>
+<title>1 Product, 2 People: Safe Vibecoding v3.1.0</title>
 <meta name="claude:search" content="How a non-engineer types in a chat and the site UI changes: AI Elements chat, AI SDK useChat, Claude Agent SDK, MCP server with Zod catalog, Postgres drafts, json-render in an iframe preview. Sequence diagram with real libraries and doc links, an A to B example and the code to write.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
@@ -45,6 +45,7 @@ svg text{font-family:var(--f-sans)}.zl{font:600 10.5px var(--f-mono);letter-spac
 .bdg{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:4px;font:700 10px var(--f-mono);border:1px solid var(--line2);background:var(--panel2);color:var(--muted)}
 a.nl:hover rect:first-of-type{stroke-width:2}
 .ab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cmp{display:grid;grid-template-columns:150px repeat(2,minmax(220px,1fr));gap:4px;min-width:640px}.cmp div{padding:7px 9px;border-radius:7px;font:12px var(--f-sans)}.cmp .hh2{font:600 12px var(--f-mono);color:var(--muted)}.cmp .rk{font:600 12px var(--f-sans);background:var(--panel2)}.cmp .cc{background:var(--panel2);font:11.5px var(--f-mono)}
 .code3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .cb{display:flex;flex-direction:column;gap:6px;min-width:0}
 .cb h3{display:flex;align-items:center;gap:8px}.cb h3 a{font:500 11px var(--f-mono);margin-left:auto}
@@ -54,7 +55,7 @@ ol.src{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:3px;fon
 @media (max-width:900px){.ab,.code3,.ans{grid-template-columns:1fr}}
 </style>
 <header style="display:flex;flex-direction:column;gap:6px">
-  <div class="eyebrow">v3.0.0 · 2026-12-20</div>
+  <div class="eyebrow">v3.1.0 · 2026-12-21</div>
   <h1>Non-engineer types in chat → site UI changes</h1>
 </header>
 <section class="panel">
@@ -162,7 +163,43 @@ Grid: { props: z.object({
 </section>
 
 <section class="panel">
-  <div class="ph"><span class="num">4</span><h2>Sources</h2></div>
+  <div class="ph"><span class="num">4</span><h2>Variant: same flow in claude.ai</h2><span class="eyebrow">custom connector + MCP App · 0 chat code</span></div>
+  <div class="scroll cv"><svg id="seqb" viewBox="0 0 1240 600" style="min-width:1100px" role="img" aria-label="Sequence in Claude app with MCP App preview"></svg></div>
+  <div class="scroll"><div class="cmp" id="cmp"></div></div>
+  <div class="code3" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <div class="cb"><h3>ui-spec/server.ts · MCP App <a href="https://claude.com/docs/connectors/building/mcp-apps/quickstart" target="_blank" rel="noopener">ext-apps ↗</a></h3>
+<pre>import { registerAppTool, registerAppResource,
+  RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
+const UI = "ui://ui-spec/preview";
+
+registerAppResource(server, "Preview", UI, {},
+  async () => ({ contents: [{ uri: UI,
+    mimeType: RESOURCE_MIME_TYPE,
+    text: <span class="g">PREVIEW_HTML</span> }] })); <span class="c">// vite single-file build</span>
+
+registerAppTool(server, "update_props", {
+  inputSchema: { page, id, props },
+  _meta: { ui: { resourceUri: UI } } },
+  async (a) => { <span class="c">/* parse, INSERT as in 3 */</span>
+    return { content: [...], structuredContent: { spec } }; });</pre></div>
+    <div class="cb"><h3>preview/app.tsx · inside ui:// <a href="https://github.com/vercel-labs/json-render" target="_blank" rel="noopener">@json-render/mcp ↗</a></h3>
+<pre>import { useJsonRenderApp } from "@json-render/mcp/app";
+import { Renderer } from "@json-render/react";
+import { registry } from "@/ui/registry"; <span class="c">// your components</span>
+
+export function Preview() {
+  const { spec } = <span class="g">useJsonRenderApp()</span>; <span class="c">// host bridge</span>
+  return spec &amp;&amp; &lt;Renderer spec={spec}
+                            registry={registry} /&gt;;
+}
+
+<span class="c">// Owner: Organization settings › Connectors ›
+// Add › Custom › Web › https://ui-spec.example.com/mcp</span></pre></div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="ph"><span class="num">5</span><h2>Sources</h2></div>
   <ol class="src" id="src"></ol>
 </section>
 <div class="note">After “Send to engineer”, the spec goes to a GitLab MR: <a href="https://claude.ai/artifact/RuBsRPpysogyoc8ugnb7em" target="_blank" rel="noopener">Spec-only UI Agent</a>.</div>
@@ -187,7 +224,7 @@ const PT=[
  ["MCP server ui-spec","@modelcontextprotocol/sdk","https://modelcontextprotocol.io/docs/develop/build-server","ok"],
  ["Postgres drafts","table page_versions","https://www.postgresql.org/docs/current/datatype-json.html","ok"],
  ["Anthropic API","claude-sonnet-5-5 (alias sonnet)","https://code.claude.com/docs/en/model-config","sl"]];
-const PX=i=>95+i*175,TOP=20,HH=64,Y0=128,ST=42;
+const TOP=20,HH=64,Y0=128,ST=42;
 /* messages: from,to,label,color,dashed,doc */
 const M=[
  [0,0,"types: “Make pricing 3 columns”","bl"],
@@ -203,10 +240,11 @@ const M=[
  [3,0,"UI stream: tool-update_props · output-available","ok",1,"https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-tool-usage"],
  [0,1,"iframe.contentWindow.postMessage({ spec })","pk",0,"https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage"],
  [1,1,"<Renderer spec registry> → 3 PlanCards","pk",0,"https://github.com/vercel-labs/json-render"]];
-const H=Y0+M.length*ST+30;
-const s=[`<defs>${["bl","vi","ok","rd","pk","sl"].map(c=>mk("s"+c,c)).join("")}</defs>`];
+function drawSeq(id,PT,M,ZN,GAP){
+const H=Y0+M.length*ST+30,PX=i=>95+i*GAP;
+const s=[`<defs>${["bl","vi","ok","rd","pk","sl"].map(c=>mk(id+c,c)).join("")}</defs>`];
 /* boundary zones */
-[[0,1,"bl","BROWSER"],[2,5,"vi","EKS · namespace vibe"],[6,6,"sl","ANTHROPIC CLOUD"]].forEach(z=>{const x1=PX(z[0])-86,x2=PX(z[1])+86;
+ZN.forEach(z=>{const x1=PX(z[0])-86,x2=PX(z[1])+86;
  s.push(`<rect x="${x1}" y="6" width="${x2-x1}" height="${H-12}" rx="12" fill="${CF(z[2])}" stroke="${C(z[2])}" stroke-opacity=".35" stroke-dasharray="4 4"/><text class="zl" x="${x1+10}" y="${H-14}" fill="${CI(z[2])}">${z[3]}</text>`);});
 /* lifelines + headers */
 PT.forEach((p,i)=>{const x=PX(i);
@@ -225,18 +263,52 @@ M.forEach((m,k)=>{const y=Y0+k*ST,[f,t,lab,c,d,doc]=m,x1=PX(f),x2=PX(t),n=k+1;
   s.push(`<text class="el" x="${lx}" y="${y+3}" style="font-size:10.5px;fill:${CI(c)}">${txt}</text>`);
  } else {
   const dir=x2>x1?1:-1;
-  s.push(`<path d="M${x1+dir*10},${y} L${x2-dir*2},${y}" stroke="${C(c)}" stroke-width="1.7" ${d?'stroke-dasharray="5 4"':""} marker-end="url(#s${c})"/>`);
+  s.push(`<path d="M${x1+dir*10},${y} L${x2-dir*2},${y}" stroke="${C(c)}" stroke-width="1.7" ${d?'stroke-dasharray="5 4"':""} marker-end="url(#${id}${c})"/>`);
   s.push(badge(x1));
   const w=lab.length*6.1+12;let mid=(x1+x2)/2;
-  if(w>Math.abs(x2-x1)-24)mid=Math.min(x1,x2)+14+w/2;
+  if(w>Math.abs(x2-x1)-24)mid=x2>x1?x1+14+w/2:x1-14-w/2;
   m.mid=mid;
   s.push(`<rect x="${mid-w/2}" y="${y-19}" width="${w}" height="14" rx="4" fill="var(--cv)"/><text class="el" x="${mid}" y="${y-8}" text-anchor="middle" style="font-size:10.5px;fill:${CI(c)}">${txt}</text>`);
  }
  if(doc){const bx=f===t?x1+14+Math.min(300,lab.length*6.3+20)+4:m.mid+lab.length*3.05+10;
   s.push(`<a href="${doc}" target="_blank" rel="noopener"><title>${doc}</title><text x="${bx}" y="${f===t?y+3:y-8}" style="font:600 10px var(--f-mono);fill:var(--bl-i)">↗</text></a>`);}
 });
-$("seq").setAttribute("viewBox",`0 0 1240 ${H}`);
-$("seq").innerHTML=s.join("");
+$(id).setAttribute("viewBox",`0 0 1240 ${H}`);
+$(id).innerHTML=s.join("");
+}
+
+drawSeq("seq",PT,M,[[0,1,"bl","BROWSER"],[2,5,"vi","EKS · namespace vibe"],[6,6,"sl","ANTHROPIC CLOUD"]],175);
+
+/* Variant B: Claude app */
+{const PB=[
+ ["Builder · claude.ai","connector ui-spec enabled","https://claude.com/docs/connectors/custom/add-unlisted","bl"],
+ ["MCP App iframe","@json-render/mcp/app","https://github.com/vercel-labs/json-render","pk","https://www.youtube.com/watch?v=0_LVoyo-Sa0"],
+ ["Claude (host + model)","claude.ai · Sonnet 5.5","https://modelcontextprotocol.io/docs/extensions/apps","sl"],
+ ["MCP tunnel","Enterprise · no inbound port","https://support.claude.com/en/articles/11175166-custom-connectors","vi"],
+ ["MCP server ui-spec","@modelcontextprotocol/ext-apps","https://claude.com/docs/connectors/building/mcp-apps/quickstart","ok"],
+ ["Postgres drafts","table page_versions","https://www.postgresql.org/docs/current/datatype-json.html","ok"]];
+const MB=[
+ [0,0,"types: “Make pricing 3 columns”","bl"],
+ [0,2,"message (claude.ai web app)","bl"],
+ [2,2,"model picks tool update_props {columns:3}","sl",0,"https://claude.com/docs/connectors/custom/remote-mcp"],
+ [2,3,"tools/call update_props (OAuth)","vi",0,"https://support.claude.com/en/articles/11175166-custom-connectors"],
+ [3,4,"forward to ui-spec.vibe.svc:3001/mcp","vi"],
+ [4,4,"catalog.Grid.props.parse() · 2|3|4","ok",0,"https://github.com/vercel-labs/json-render"],
+ [4,5,"INSERT page_versions (pricing, v13, spec)","ok"],
+ [4,2,"structuredContent {spec} · _meta.ui.resourceUri","ok",1,"https://modelcontextprotocol.io/docs/extensions/apps"],
+ [2,4,"resources/read ui://ui-spec/preview (1 HTML bundle)","pk",0,"https://claude.com/docs/connectors/building/mcp-apps/quickstart"],
+ [2,1,"host → iframe: tool result (postMessage bridge)","pk",1,"https://modelcontextprotocol.io/docs/extensions/apps"],
+ [1,1,"useJsonRenderApp() → <Renderer> → 3 PlanCards","pk",0,"https://github.com/vercel-labs/json-render"]];
+drawSeq("seqb",PB,MB,[[0,1,"bl","BROWSER"],[2,2,"sl","ANTHROPIC CLOUD"],[3,5,"vi","EKS · namespace vibe"]],205);}
+
+$("cmp").innerHTML=[["","Own chat (1)","Claude app (4)"],
+ ["You build","chat UI + /api/chat route","nothing: claude.ai is the chat"],
+ ["Plan","any (API key or Pro/Max)","Team or Enterprise (Owner adds connector)"],
+ ["MCP server reach","internal service only","public HTTPS from Anthropic IPs, or MCP tunnel (Enterprise)"],
+ ["Preview shows","your real site in iframe","only components bundled into ui:// HTML"],
+ ["Model tools","allowedTools = mcp__ui-spec__*","only connector tools (no code tools in claude.ai)"],
+ ["Risk","you own chat UI code","MCP Apps render bug reported May 2026 (ext-apps #671)"]]
+ .map((r,i)=>r.map((c,j)=>`<div class="${i==0?"hh2":j==0?"rk":"cc"}">${c}</div>`).join("")).join("");
 
 /* A->B mock */
 {const card=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="var(--panel)" stroke="${C(c)}" stroke-opacity=".7"/><rect x="${x+6}" y="${y+8}" width="${w*.5}" height="5" rx="2" fill="${C(c)}" opacity=".7"/><rect x="${x+6}" y="${y+20}" width="${w-12}" height="3" rx="1.5" fill="var(--line2)"/><rect x="${x+6}" y="${y+28}" width="${w-20}" height="3" rx="1.5" fill="var(--line2)"/><rect x="${x+6}" y="${y+h-16}" width="${w-12}" height="9" rx="3" fill="${CF(c)}"/>`;
@@ -256,6 +328,11 @@ $("src").innerHTML=[
  ["json-render: defineCatalog (Zod), Renderer, registry","https://github.com/vercel-labs/json-render"],
  ["json-render playground","https://json-render.dev/playground"],
  ["Video: JSON Render, AI generates UI from a catalog","https://www.youtube.com/watch?v=0_LVoyo-Sa0"],
+ ["Claude: add a custom connector (Owner, Team and Enterprise)","https://claude.com/docs/connectors/custom/add-unlisted"],
+ ["Claude: custom connectors reach servers from Anthropic cloud, MCP tunnel on Enterprise","https://support.claude.com/en/articles/11175166-custom-connectors"],
+ ["Claude: add an MCP App (registerAppResource, ui://)","https://claude.com/docs/connectors/building/mcp-apps/quickstart"],
+ ["MCP Apps overview: host renders ui:// in sandboxed iframe","https://modelcontextprotocol.io/docs/extensions/apps"],
+ ["Bug report: MCP Apps UI not rendered in claude.ai (May 2026)","https://github.com/modelcontextprotocol/ext-apps/issues/671"],
  ["MDN: Window.postMessage, check event.origin","https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage"]
 ].map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a></li>`).join("");
 }

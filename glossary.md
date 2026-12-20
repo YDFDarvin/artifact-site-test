@@ -23,3 +23,5 @@
 - **sync-specs**: the CI job that writes the merged spec files to the config DB.
 - **Spec**: the JSON tree (`root`, `elements`) that json-render draws. The model edits it only through ui-spec MCP tools.
 - **Preview iframe**: the page that receives a spec by `postMessage` and draws it with `<Renderer>`.
+- **MCP App**: a ui:// HTML resource that Claude draws in a sandboxed iframe in the chat, linked to a tool by `_meta.ui.resourceUri`.
+- **MCP tunnel**: Enterprise connection from Claude to a private MCP server with no inbound port.
