@@ -17,3 +17,7 @@
 - **Catalog**: the fixed list of components, with a Zod schema for each, that the agent can use.
 - **FormStub**: a catalog component for a new form. It is always disabled and has a TBD ticket.
 - **ui-spec**: the MCP server that gives the agent its only tools. It validates each change against the catalog.
+- **Drafts DB**: the Postgres database in the sandbox namespace. It keeps every draft version of each page, append-only.
+- **Config DB**: the Postgres database in stage and prod. NestJS reads the published version of each page from it.
+- **Pointer**: a row that selects which page version an environment shows (`draft:<user>`, `stage`, `prod`). Rollback moves the pointer.
+- **sync-specs**: the CI job that writes the merged spec files to the config DB.
