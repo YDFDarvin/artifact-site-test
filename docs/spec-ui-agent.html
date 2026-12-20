@@ -1,8 +1,8 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Spec-only UI Agent v2.0.0</title>
-<meta name="claude:search" content="Plan for non-engineers to change a website UI through the Claude app and an MCP connector, with no code access. A dark, diagram-first page with the stack (Claude app, ui-spec MCP server, json-render, ReUI, GitLab CI), the architecture on AWS EKS, a chat example, the allowed tools and code sketches. Also called a generative UI page editor.">
+<title>Spec-only UI Agent v3.0.0</title>
+<meta name="claude:search" content="Plan for non-engineers to change a website UI through the Claude app and a custom MCP connector, with no code access. A dark, diagram-first page with the stack and links (Claude app, ui-spec MCP server, json-render, ReUI, GitLab), answers on layout, styles and API, the architecture on AWS EKS, a chat example and code sketches. Also called a generative UI page editor.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
 <style>
 :root{--bg:#05070d;--panel:#0a0f1a;--panel2:#0d1424;--cv:#04060b;--line:#1c2638;--line2:#263247;--ink:#e6eaf2;--muted:#93a0b4;--dim:#64748b;
@@ -45,21 +45,45 @@ svg text{font-family:var(--f-sans)}.zl{font:600 10.5px var(--f-mono);letter-spac
 .pk .l{font:500 11px var(--f-mono);color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
 .pk b{font:600 15px var(--f-sans)}
 .pk span{font:12.5px var(--f-sans);color:var(--muted)}
-.pk code{font:11.5px var(--f-mono);color:var(--vi-i)}
+.pk a{font:11.5px var(--f-mono)}
+.pk .tag{align-self:flex-start;font:600 10.5px var(--f-mono);border-radius:5px;padding:1px 6px}
+.tag.own{background:var(--am-f);color:var(--am-i);border:1px solid color-mix(in srgb,var(--am) 45%,transparent)}
+.tag.oss{background:var(--ok-f);color:var(--ok-i);border:1px solid color-mix(in srgb,var(--ok) 45%,transparent)}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px}
+.q{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.q h3{color:var(--bl-i)}
+.q p{margin:0;font:13px/1.45 var(--f-sans)}
+.q code{font:12px var(--f-mono);color:var(--vi-i)}
 </style>
 <header style="display:flex;flex-direction:column;gap:6px">
-  <div class="eyebrow">v2.0.0 · 2026-12-20</div>
+  <div class="eyebrow">v3.0.0 · 2026-12-20</div>
   <h1>Non-techies change the website UI through Claude chat and MCP, with no code access</h1>
 </header>
 <section class="panel">
-  <div class="ph"><span class="num">1</span><h2>The stack</h2></div>
+  <div class="ph"><span class="num">1</span><h2>Stack</h2><span class="eyebrow">Each tool has a link</span></div>
   <div class="picks" id="picks"></div>
 </section>
 
 <section class="panel">
-  <div class="ph"><span class="num">2</span><h2>Architecture</h2><span class="eyebrow">Code and data stay on AWS. Chats and model calls go to Anthropic.</span></div>
+  <div class="ph"><span class="num">2</span><h2>Your questions</h2></div>
+  <div class="qa">
+    <div class="q"><h3>What is ui-spec? Does it exist?</h3>
+      <p>No. You write it: about 200 lines of TypeScript with the MCP SDK.</p>
+      <p>No product on the market edits json-render specs for your own app. Hosted editors with MCP (Webflow, Prismic) keep the site outside AWS.</p></div>
+    <div class="q"><h3>Can they change layout and styles?</h3>
+      <p>Yes, only through catalog props: <code>Stack</code>, <code>Grid</code>, <code>columns 1–4</code>, <code>gap sm|md|lg</code>, <code>tone</code>, <code>variant</code>.</p>
+      <p>Values come from your design tokens. No CSS, no <code>className</code>.</p></div>
+    <div class="q"><h3>API integration?</h3>
+      <p>Blank. The catalog has <code>actions: {}</code>. Forms have no submit.</p>
+      <p>Each new form gets <code>disabled: true</code> and <code>ticket: "TBD"</code>. The engineer adds the API later.</p></div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="ph"><span class="num">3</span><h2>Architecture</h2><span class="eyebrow">Code stays on AWS. Chats and model calls go to Anthropic.</span></div>
   <div class="lg" id="lg"></div>
-  <div class="scroll cv"><svg id="arch" viewBox="0 0 1200 420" style="min-width:1040px" role="img" aria-label="Architecture"></svg></div>
+  <div class="scroll cv"><svg id="arch" viewBox="0 0 1080 360" style="min-width:940px" role="img" aria-label="Architecture"></svg></div>
+  <p class="note">Claude calls the connector from Anthropic's cloud. On Enterprise, use an MCP tunnel, so EKS needs no inbound port.</p>
 </section>
 
 <style>
@@ -75,14 +99,22 @@ pre{margin:0;background:var(--panel2);border:1px solid var(--line);border-radius
 pre .c{color:var(--dim)}pre .k{color:var(--vi-i)}pre .s{color:var(--ok-i)}pre .r{color:var(--rd-i)}pre .a{color:var(--am-i)}
 .fh{font:600 12px var(--f-mono);color:var(--muted);margin:0 0 -6px}
 @media (max-width:900px){.ex{grid-template-columns:1fr}}
+.mcp{display:flex;flex-wrap:wrap;gap:6px}
+.mcp code{font:600 12px var(--f-mono);color:var(--ok-i);background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:5px 9px}
+.mcp code.x{color:var(--rd-i);background:var(--rd-f);border-color:color-mix(in srgb,var(--rd) 40%,transparent)}
 </style>
 <section class="panel">
-  <div class="ph"><span class="num">3</span><h2>How a non-techie changes the site</h2><span class="eyebrow">In the Claude app</span></div>
+  <div class="ph"><span class="num">4</span><h2>How a non-techie changes the site</h2><span class="eyebrow">In the Claude app</span></div>
+  <div class="mcp" id="mcp"></div>
   <div class="ex">
     <div class="chat" id="chat"></div>
     <div style="display:flex;flex-direction:column;gap:10px">
 <p class="fh">MR !42 changes 1 file: specs/pages/pricing.json</p>
-<pre>  "children": [<span class="a">"contact"</span>, "intro"]
+<pre>  "page":  { "type": "Stack", "children": [<span class="a">"contact"</span>, "plans"] },
+  "plans": { "type": "Grid",
+<span class="r">-   "props": { "columns": 2, "gap": "md" },</span>
+<span class="a">+   "props": { "columns": 3, "gap": "md" },</span>
+    "children": ["basic", "team", "business"] },
 <span class="a">+ "contact": {
 +   "type": "FormStub",
 +   "props": {
@@ -90,7 +122,7 @@ pre .c{color:var(--dim)}pre .k{color:var(--vi-i)}pre .s{color:var(--ok-i)}pre .r
 +     "fields": [{ "label": "Email", "type": "email" },
 +                { "label": "Team size", "type": "number" }],
 +     "disabled": true,
-+     "ticket": "TBD-123"
++     "ticket": "TBD"
 +   },
 +   "children": []
 + }</span></pre>
@@ -98,110 +130,96 @@ pre .c{color:var(--dim)}pre .k{color:var(--vi-i)}pre .s{color:var(--ok-i)}pre .r
   </div>
 </section>
 
-<style>
-.mcp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:6px}
-.mt{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:3px}
-.mt code{font:600 12px var(--f-mono);color:var(--ok-i)}
-.mt span{font:12px var(--f-sans);color:var(--muted)}
-.mt.x{border-color:color-mix(in srgb,var(--rd) 40%,transparent);background:var(--rd-f)}.mt.x code{color:var(--rd-i)}
-</style>
-<section class="panel">
-  <div class="ph"><span class="num">4</span><h2>What the non-techie can do: the connector tools</h2><span class="eyebrow">Nothing else exists</span></div>
-  <div class="mcp" id="mcp"></div>
-</section>
-
 <section class="panel">
   <div class="ph"><span class="num">5</span><h2>Code</h2><span class="eyebrow">Sketch from library docs · not run</span></div>
   <div class="ex">
     <div style="display:flex;flex-direction:column;gap:10px">
-<p class="fh">catalog.ts: the only components Claude can place</p>
+<p class="fh">catalog.ts: components, layout and style props</p>
 <pre><span class="k">import</span> { defineCatalog } <span class="k">from</span> <span class="s">"@json-render/core"</span>;
 <span class="k">import</span> { schema } <span class="k">from</span> <span class="s">"@json-render/react/schema"</span>;
 <span class="k">import</span> { z } <span class="k">from</span> <span class="s">"zod"</span>;
 
+<span class="k">const</span> gap  = z.enum([<span class="s">"sm"</span>, <span class="s">"md"</span>, <span class="s">"lg"</span>]);           <span class="c">// design tokens</span>
+<span class="k">const</span> tone = z.enum([<span class="s">"default"</span>, <span class="s">"muted"</span>, <span class="s">"brand"</span>]);
+
 <span class="k">export const</span> props = {
-  Section:  z.object({ title: z.string().max(80) }),
-  Text:     z.object({ value: z.string().max(400) }),
-  Button:   z.object({ label: z.string(), href: z.string().startsWith(<span class="s">"/"</span>) }),
+  Stack:   z.object({ direction: z.enum([<span class="s">"row"</span>, <span class="s">"column"</span>]), gap }),
+  Grid:    z.object({ columns: z.number().int().min(1).max(4), gap }),
+  Heading: z.object({ text: z.string().max(80), level: z.enum([<span class="s">"1"</span>, <span class="s">"2"</span>, <span class="s">"3"</span>]) }),
+  Text:    z.object({ value: z.string().max(400), tone }),
+  Card:    z.object({ title: z.string().max(60), tone }),
+  Button:  z.object({ label: z.string().max(30), href: z.string().startsWith(<span class="s">"/"</span>),
+                      variant: z.enum([<span class="s">"primary"</span>, <span class="s">"secondary"</span>]) }),
   FormStub: z.object({
-    title:  z.string(),
+    title:  z.string().max(60),
     fields: z.array(z.object({ label: z.string(),
             type: z.enum([<span class="s">"text"</span>, <span class="s">"email"</span>, <span class="s">"number"</span>]) })).max(10),
 <span class="r">    disabled: z.literal(true),
-    ticket:   z.string().regex(/^TBD-\d+$/),</span>
+    ticket:   z.literal("TBD"),</span>
   }),
 };
 
 <span class="k">export const</span> catalog = defineCatalog(schema, {
-  components: {
-    Section:  { props: props.Section,  description: <span class="s">"Page section"</span> },
-    Text:     { props: props.Text,     description: <span class="s">"Paragraph"</span> },
-    Button:   { props: props.Button,   description: <span class="s">"Link to an internal page"</span> },
-    FormStub: { props: props.FormStub, description: <span class="s">"New form, disabled"</span> },
-  },
-  actions: {},
+  components: Object.fromEntries(Object.entries(props)
+    .map(([name, p]) =&gt; [name, { props: p, description: name }])),
+<span class="r">  actions: {},                           // blank: no API calls</span>
 });
-<span class="c">// registry.tsx maps each name to a ReUI component that
-// engineers installed: npx shadcn@latest add @reui/&lt;name&gt;</span></pre>
+<span class="c">// registry.tsx: each name renders a ReUI component
+// installed with: npx shadcn@latest add @reui/&lt;name&gt;</span></pre>
 <p class="fh">.gitlab-ci.yml</p>
-<pre>stages: [check, preview, deploy]
-
-spec-check:            <span class="c"># same Zod catalog as ui-spec</span>
-  stage: check
+<pre>spec-check:      <span class="c"># same Zod catalog as ui-spec</span>
   rules: [{ changes: [<span class="s">"specs/**/*.json"</span>] }]
   script: [npm ci, npx tsx scripts/check-specs.ts]
 
-screenshots:           <span class="c"># 1 PNG per changed page</span>
-  stage: preview
-  script: [npm ci, npx playwright test e2e/specs.spec.ts]
-  artifacts: { paths: [screenshots/] }
-
 deploy-stage:
-  stage: deploy
   rules: [{ if: <span class="s">'$CI_COMMIT_BRANCH == "main"'</span> }]
   script: [helm upgrade --install web ./chart -n stage
            --set image.tag=$CI_COMMIT_SHA]</pre>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:10px">
-<p class="fh">ui-spec server: the rules are in code, not in the prompt</p>
-<pre><span class="k">const</span> server = <span class="k">new</span> McpServer({ name: <span class="s">"ui-spec"</span>, version: <span class="s">"1.0.0"</span> });
-registerJsonRenderResource(server, { catalog }); <span class="c">// preview in Claude</span>
-
-server.registerTool(<span class="s">"add_element"</span>, {
-  description: <span class="s">"Add a catalog component to a page"</span>,
-  inputSchema: { page: z.string(), parentId: z.string(),
-    index: z.number().int(),
-    type: z.enum([<span class="s">"Section"</span>, <span class="s">"Text"</span>, <span class="s">"Button"</span>, <span class="s">"FormStub"</span>]),
-    props: z.record(z.unknown()) },
-}, <span class="k">async</span> ({ page, parentId, index, type, props: input }, ctx) =&gt; {
-<span class="a">  if (type === "FormStub") {
-    input.disabled = true;                       // Claude cannot change
-    input.ticket = await tracker.create(input);  // returns TBD-123
-  }</span>
-  <span class="k">const</span> ok = props[type].safeParse(input);
-  <span class="k">if</span> (!ok.success) <span class="k">return</span> err(ok.error.message);
-  <span class="k">await</span> drafts.insert(ctx.user, page, type, ok.data, parentId, index);
-  <span class="k">return</span> renderPreview(<span class="k">await</span> drafts.get(ctx.user, page));
-});
-
-server.registerTool(<span class="s">"create_mr"</span>, {
-  description: <span class="s">"Open a GitLab MR with the draft page"</span>,
-  inputSchema: { page: z.string(), title: z.string() },
-}, <span class="k">async</span> ({ page, title }, ctx) =&gt; {
-  <span class="k">const</span> spec = <span class="k">await</span> drafts.get(ctx.user, page);
-<span class="r">  const path = `specs/pages/${page}.json`;     // only path it writes</span>
-  <span class="k">const</span> mr = <span class="k">await</span> gitlab.commitAndOpenMr({ path, spec, title,
-    branch: <span class="s">`spec/${ctx.user}-${page}`</span>, author: ctx.user });
-  <span class="k">return</span> text(<span class="s">`MR !${mr.iid}`</span>);
-});</pre>
 <p class="fh">.gitlab/CODEOWNERS</p>
 <pre>[Specs]
 /specs/   @web-engineers</pre>
     </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+<p class="fh">ui-spec server: rules in code, not in the prompt</p>
+<pre><span class="k">import</span> { McpServer } <span class="k">from</span> <span class="s">"@modelcontextprotocol/server"</span>;
+<span class="k">import</span> * <span class="k">as</span> z <span class="k">from</span> <span class="s">"zod/v4"</span>;
+<span class="k">import</span> { props } <span class="k">from</span> <span class="s">"./catalog"</span>;
+
+<span class="k">const</span> server = <span class="k">new</span> McpServer({ name: <span class="s">"ui-spec"</span>, version: <span class="s">"1.0.0"</span> });
+<span class="k">const</span> branch = (u, page) =&gt; <span class="s">`spec/${u}-${page}`</span>;
+<span class="k">const</span> file = (page) =&gt; <span class="s">`specs/pages/${page}.json`</span>; <span class="c">// only path</span>
+
+server.registerTool(<span class="s">"add_element"</span>, {
+  description: <span class="s">"Add a catalog component to a page"</span>,
+  inputSchema: z.object({ page: z.string(), parentId: z.string(),
+    index: z.number().int(), type: z.enum(Object.keys(props)),
+    props: z.record(z.string(), z.unknown()) }),
+}, <span class="k">async</span> ({ page, parentId, index, type, props: input }, ctx) =&gt; {
+<span class="a">  if (type === "FormStub") {             // Claude cannot change
+    input.disabled = true;
+    input.ticket = "TBD";
+  }</span>
+  <span class="k">const</span> ok = props[type].safeParse(input);
+  <span class="k">if</span> (!ok.success) <span class="k">return</span> err(ok.error.message);
+  <span class="k">const</span> spec = <span class="k">await</span> gitlab.read(branch(ctx.user, page), file(page));
+  insert(spec, parentId, index, { type, props: ok.data, children: [] });
+  <span class="k">await</span> gitlab.commit(branch(ctx.user, page), file(page), spec);
+  <span class="k">return</span> preview(spec);                  <span class="c">// MCP App in Claude</span>
+});
+
+server.registerTool(<span class="s">"create_mr"</span>, {
+  description: <span class="s">"Send the page for engineer review"</span>,
+  inputSchema: z.object({ page: z.string(), title: z.string() }),
+}, <span class="k">async</span> ({ page, title }, ctx) =&gt; {
+  <span class="k">const</span> mr = <span class="k">await</span> gitlab.openMr(branch(ctx.user, page), title);
+  <span class="k">return</span> text(<span class="s">`MR !${mr.iid}`</span>);
+});
+<span class="c">// same pattern: get_page, update_props, move_element, remove_element</span></pre>
+    </div>
   </div>
 </section>
 
-<div class="note">Paths, names, limits and the TBD format are examples. Use your own.</div>
+<div class="note">Paths, names and limits are examples. Use your own.</div>
 </div>
 
 <script>
@@ -261,66 +279,53 @@ const ic=(k,c)=>`<span class="ic c-${c}">${svgI(k)}</span>`;
 const C=k=>`var(--${k})`,CI=k=>`var(--${k}-i)`,CF=k=>`var(--${k}-f)`;
 const node=(x,y,w,i,c,t,sub)=>`<rect x="${x}" y="${y}" width="${w}" height="50" rx="9" fill="var(--panel)" stroke="var(--line2)"/><rect x="${x+8}" y="${y+10}" width="30" height="30" rx="8" fill="${CF(c)}" stroke="${C(c)}" stroke-opacity=".5"/><g transform="translate(${x+15},${y+17})" color="${CI(c)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[i]}</svg></g><text class="nt" x="${x+46}" y="${y+22}">${t}</text><text class="ns" x="${x+46}" y="${y+38}">${sub}</text>`;
 const mk=(id,c)=>`<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${C(c)}"/></marker>`;
+const A=(href,t)=>`<a href="${href}" target="_blank" rel="noopener">${t}</a>`;
 
 $("picks").innerHTML=[
- ["mon","bl","Chat","Claude app","claude.ai and Claude Desktop. Not Claude Code. Each non-techie uses their own Team seat."],
- ["plug","vi","Connector","ui-spec MCP server","Your server on EKS. The org owner adds it as a custom connector in Claude."],
- ["layers","am","UI engine","json-render","Catalog with Zod, page specs, renderer, preview in Claude as an MCP App."],
- ["palette","tl","Components","ReUI","Engineers install chosen components: <code>npx shadcn@latest add @reui/&lt;name&gt;</code>"],
- ["check","pk","CI","GitLab CI","Runners on EKS. Spec check, screenshots, deploy to stage."]
-].map(p=>`<div class="pk"><div class="t">${ic(p[0],p[1])}<span class="l">${p[2]}</span></div><b>${p[3]}</b><span>${p[4]}</span></div>`).join("");
+ ["mon","bl","Chat","Claude app","oss","Each non-techie uses their own Team seat. Not Claude Code.",A("https://claude.com/docs/connectors/custom/remote-mcp","Custom connectors")],
+ ["plug","vi","Connector","ui-spec MCP server","own","You write it with the MCP TypeScript SDK. Runs on EKS.",A("https://ts.sdk.modelcontextprotocol.io/v2/","ts.sdk.modelcontextprotocol.io")],
+ ["layers","am","UI engine","json-render","oss","Catalog, page specs, renderer. Preview in Claude as an MCP App.",A("https://github.com/vercel-labs/json-render","github.com/vercel-labs/json-render")+"<br>"+A("https://modelcontextprotocol.io/extensions/apps/overview","MCP Apps")],
+ ["palette","tl","Components","ReUI","oss","shadcn components. Engineers install the ones you allow.",A("https://reui.io/docs","reui.io/docs")],
+ ["git","pk","Git and CI","GitLab","oss","MR, CI and CODEOWNERS. Self-managed on EKS.",A("https://docs.gitlab.com/ci/","docs.gitlab.com/ci")+"<br>"+A("https://docs.gitlab.com/user/project/codeowners/","CODEOWNERS")]
+].map(p=>`<div class="pk"><div class="t">${ic(p[0],p[1])}<span class="l">${p[2]}</span></div><b>${p[3]}</b><span class="tag ${p[4]}">${p[4]=="own"?"YOU WRITE IT":"EXISTS"}</span><span>${p[5]}</span>${p[6]}</div>`).join("");
 
-const EK=[["bl","chat"],["vi","MCP call"],["am","draft write"],["tl","preview"],["pk","MR, release"]];
+const EK=[["bl","chat"],["vi","MCP call"],["tl","preview"],["pk","MR, release"]];
 $("lg").innerHTML=EK.map(e=>`<span><i style="--c:${C(e[0])}"></i>${e[1]}</span>`).join("");
 {
- const W=150,s=[`<defs>${["bl","vi","am","tl","pk"].map(c=>mk("a"+c,c)).join("")}</defs>`];
- const Z=[[200,40,190,232,"bl","ANTHROPIC CLOUD"],[410,40,775,232,"vi","AWS EKS · SANDBOX NAMESPACE"],[410,292,775,112,"pk","AWS EKS · GITLAB, STAGE, PROD"]];
+ const W=150,s=[`<defs>${["bl","vi","tl","pk"].map(c=>mk("a"+c,c)).join("")}</defs>`];
+ const Z=[[200,40,190,200,"bl","ANTHROPIC CLOUD"],[410,40,380,200,"vi","AWS EKS"],[410,260,660,90,"pk","AWS EKS · GITLAB, STAGE, PROD"]];
  Z.forEach(z=>s.push(`<rect x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" rx="12" fill="${CF(z[4])}" stroke="${C(z[4])}" stroke-opacity=".45"/><text class="zl" x="${z[0]+14}" y="${z[1]+20}" fill="${CI(z[4])}">${z[5]}</text>`));
  const N={
   u:[20,80,"user","bl","Non-techie","types in chat"],
   cl:[220,80,"mon","bl","Claude app","Team seat"],
-  pv:[220,190,"eye","tl","Preview","MCP App in chat"],
-  lb:[430,80,"lock","vi","ALB + SSO","OAuth, HTTPS"],
-  ui:[625,80,"plug","vi","ui-spec MCP","catalog check"],
-  db:[820,80,"db","am","Drafts","Postgres"],
-  tk:[625,190,"tag","am","Tracker","TBD-123"],
-  mr:[430,332,"git","pk","GitLab MR","1 JSON file"],
-  ci:[625,332,"check","pk","GitLab CI","check, screenshot"],
-  rv:[820,332,"ucheck","pk","Code owner","approves"],
-  pr:[1015,332,"server","pk","Stage, prod","json-render + ReUI"]};
+  pv:[220,170,"eye","tl","Preview","MCP App in chat"],
+  ui:[430,80,"plug","vi","ui-spec","your MCP server"],
+  br:[620,80,"git","vi","Branch","spec/user-page"],
+  mr:[430,285,"git","pk","MR","1 JSON file"],
+  ci:[620,285,"check","pk","GitLab CI","spec check"],
+  rv:[810,285,"ucheck","pk","Code owner","approves"]};
  const P=(k,sd)=>{const n=N[k];return sd=="r"?[n[0]+W,n[1]+25]:sd=="l"?[n[0],n[1]+25]:sd=="t"?[n[0]+W/2,n[1]]:[n[0]+W/2,n[1]+50]};
- const ln=(a,b,c)=>s.push(`<path d="M${a[0]},${a[1]} L${b[0]},${b[1]}" fill="none" stroke="${C(c)}" stroke-width="1.6" marker-end="url(#a${c})"/>`);
- ln(P("u","r"),P("cl","l"),"bl");ln(P("cl","r"),P("lb","l"),"vi");ln(P("lb","r"),P("ui","l"),"vi");ln(P("ui","r"),P("db","l"),"am");
- ln(P("ui","b"),P("tk","t"),"vi");ln(P("cl","b"),P("pv","t"),"tl");
- s.push(`<path d="M760,130 L760,160 L1000,160 L1000,284 L505,284 L505,328" fill="none" stroke="var(--pk)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#apk)"/>`);
- s.push(`<text class="el" x="880" y="154" fill="var(--pk-i)">create_mr</text>`);
- ln(P("mr","r"),P("ci","l"),"pk");ln(P("ci","r"),P("rv","l"),"pk");ln(P("rv","r"),P("pr","l"),"pk");
- s.push(`<text class="ns" x="820" y="206">Only ui-spec tools.</text><text class="ns" x="820" y="222">No code, shell, files.</text><text class="ns" x="820" y="238">Writes only specs/.</text>`);
+ const ln=(a,b,c,d)=>s.push(`<path d="M${a[0]},${a[1]} L${b[0]},${b[1]}" fill="none" stroke="${C(c)}" stroke-width="1.6" ${d?'stroke-dasharray="5 4"':""} marker-end="url(#a${c})"/>`);
+ ln(P("u","r"),P("cl","l"),"bl");ln(P("cl","r"),P("ui","l"),"vi");ln(P("ui","r"),P("br","l"),"vi");ln(P("cl","b"),P("pv","t"),"tl");
+ s.push(`<path d="M695,130 L695,250 L505,250 L505,281" fill="none" stroke="var(--pk)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#apk)"/><text class="el" x="600" y="244" fill="var(--pk-i)">create_mr</text>`);
+ ln(P("mr","r"),P("ci","l"),"pk");ln(P("ci","r"),P("rv","l"),"pk");
+ s.push(`<path d="M960,310 L995,310" fill="none" stroke="var(--pk)" stroke-width="1.6" marker-end="url(#apk)"/><text class="nt" x="1000" y="306">stage</text><text class="nt" x="1000" y="322">prod</text>`);
+ s.push(`<text class="ns" x="430" y="166">Only 6 tools.</text><text class="ns" x="430" y="182">No code, shell, files.</text><text class="ns" x="430" y="198">Writes only specs/.</text>`);
  Object.values(N).forEach(n=>s.push(node(n[0],n[1],W,n[2],n[3],n[4],n[5])));
  $("arch").innerHTML=s.join("");
 }
 
-$("chat").innerHTML=[
- ["u","On the pricing page, add a “Talk to sales” form under the intro. Fields: email and team size."],
- ["t","<b>get_page</b>(\"pricing\")"],
- ["t","<b>add_element</b>(\"pricing\", \"page\", 2, \"FormStub\", { title, fields })<br><i>server sets disabled: true, ticket: TBD-123</i>"],
- ["p","[ preview of the pricing page renders here, form greyed out ]"],
- ["a","The form is on the page. It stays disabled until TBD-123 is done."],
- ["u","Move it above the intro. Then create the MR."],
- ["t","<b>move_element</b>(\"pricing\", \"contact\", \"page\", 0)<br><b>create_mr</b>(\"pricing\", \"Talk to sales form\") → <i>MR !42</i>"],
- ["a","MR !42 is open. An engineer reviews it."]
-].map(m=>`<div class="msg ${m[0]}">${m[1]}</div>`).join("");
+$("mcp").innerHTML=["get_page","add_element","update_props","move_element","remove_element","create_mr"].map(t=>`<code>${t}</code>`).join("")+`<code class="x">no code, shell, file or web tools</code>`;
 
-$("mcp").innerHTML=[
- ["list_components()","show the catalog"],
- ["get_page(page)","read the draft"],
- ["add_element(page, parentId, index, type, props)","place a catalog component"],
- ["update_props(page, id, props)","change text, label, link"],
- ["move_element(page, id, parentId, index)","change the order"],
- ["remove_element(page, id)","delete from the page"],
- ["create_mr(page, title)","send the draft for review"],
- ["no file, code, shell or web tools","Claude cannot change code",1]
-].map(t=>`<div class="mt${t[2]?" x":""}"><code>${t[0]}</code><span>${t[1]}</span></div>`).join("");
+$("chat").innerHTML=[
+ ["u","On the pricing page, show the plans in 3 columns."],
+ ["t","<b>update_props</b>(\"pricing\", \"plans\", { columns: 3 })"],
+ ["u","Add a “Talk to sales” form at the top. Fields: email and team size."],
+ ["t","<b>add_element</b>(\"pricing\", \"page\", 0, \"FormStub\", { title, fields })<br><i>server sets disabled: true, ticket: \"TBD\"</i>"],
+ ["p","[ page preview renders here, form greyed out ]"],
+ ["u","Create the MR."],
+ ["t","<b>create_mr</b>(\"pricing\", \"3 columns, sales form\") → <i>MR !42</i>"]
+].map(m=>`<div class="msg ${m[0]}">${m[1]}</div>`).join("");
 }
 </script>
 
